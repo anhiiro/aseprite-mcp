@@ -5,7 +5,7 @@ Thanks for helping. Small, focused pull requests are easiest to review.
 ## Setup
 
 ```sh
-git clone https://github.com/hoanganhnvnb/aseprite-mcp
+git clone https://github.com/anhiiro/aseprite-mcp
 cd aseprite-mcp
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"

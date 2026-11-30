@@ -14,14 +14,14 @@ a separate install step; `pipx` and `pip` install the `aseprite-mcp` command.
 
 ```sh
 # uvx: fetch and run
-uvx --from git+https://github.com/hoanganhnvnb/aseprite-mcp aseprite-mcp --check
+uvx --from git+https://github.com/anhiiro/aseprite-mcp aseprite-mcp --check
 
 # pipx: install the command
-pipx install git+https://github.com/hoanganhnvnb/aseprite-mcp  # needs Python 3.12+
+pipx install git+https://github.com/anhiiro/aseprite-mcp  # needs Python 3.12+
 
 # pip: into a virtual environment
 python -m venv .venv
-.venv/bin/pip install git+https://github.com/hoanganhnvnb/aseprite-mcp
+.venv/bin/pip install git+https://github.com/anhiiro/aseprite-mcp
 ```
 
 On Windows the pip command is `.venv\Scripts\pip`. Docker is not supported.
@@ -63,7 +63,7 @@ Most MCP clients take a `mcpServers` block in their JSON settings.
   "mcpServers": {
     "aseprite": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/hoanganhnvnb/aseprite-mcp", "aseprite-mcp"],
+      "args": ["--from", "git+https://github.com/anhiiro/aseprite-mcp", "aseprite-mcp"],
       "env": {
         "ASEPRITE_PATH": "/Applications/Aseprite.app/Contents/MacOS/aseprite",
         "ASEPRITE_MCP_ROOT": "/Users/me/pixel-art"
