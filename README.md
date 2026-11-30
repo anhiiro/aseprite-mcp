@@ -11,7 +11,7 @@ An [MCP](https://modelcontextprotocol.io/) server that drives a local
 palettes, look at the result and export it. Everything lands in ordinary `.aseprite`
 files you can open in the editor.
 
-[![CI](https://github.com/hoanganhnvnb/aseprite-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/hoanganhnvnb/aseprite-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-server-informational.svg)](https://modelcontextprotocol.io/)
@@ -27,10 +27,10 @@ You need Python 3.12+ and your own copy of Aseprite 1.3 or newer.
 **1. Install.**
 
 ```sh
-uvx --from git+https://github.com/hoanganhnvnb/aseprite-mcp aseprite-mcp --check
+uvx --from git+https://github.com/anhiiro/aseprite-mcp aseprite-mcp --check
 ```
 
-or `pipx install git+https://github.com/hoanganhnvnb/aseprite-mcp` (Python 3.12 or newer; `uvx`
+or `pipx install git+https://github.com/anhiiro/aseprite-mcp` (Python 3.12 or newer; `uvx`
 fetches one for you). `--check` finds Aseprite and runs a tiny script in it; set
 `ASEPRITE_PATH` if it cannot.
 
@@ -41,7 +41,7 @@ fetches one for you). `--check` finds Aseprite and runs a tiny script in it; set
   "mcpServers": {
     "aseprite": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/hoanganhnvnb/aseprite-mcp", "aseprite-mcp"],
+      "args": ["--from", "git+https://github.com/anhiiro/aseprite-mcp", "aseprite-mcp"],
       "env": {
         "ASEPRITE_PATH": "/path/to/aseprite",
         "ASEPRITE_MCP_ROOT": "/home/me/pixel-art"
