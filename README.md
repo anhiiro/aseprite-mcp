@@ -1,6 +1,6 @@
 <div align="center">
 
-<!-- banner: animated banner image goes here, e.g. <img src="assets/banner.gif" alt="aseprite-mcp" width="720"> -->
+<img src="assets/banner.svg" alt="aseprite-mcp: a pixel pencil next to the project name" width="720">
 
 # aseprite-mcp
 
@@ -11,6 +11,8 @@ An [MCP](https://modelcontextprotocol.io/) server that drives a local
 palettes, look at the result and export it. Everything lands in ordinary `.aseprite`
 files you can open in the editor.
 
+[Quick start](#quick-start) · [Highlights](#highlights) · [How it works](#how-it-works) · [Tools](#tools) · [Documentation](#documentation) · [Contributing](#contributing)
+
 [![CI](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
@@ -18,7 +20,14 @@ files you can open in the editor.
 
 </div>
 
-<!-- showcase -->
+## Why
+
+Image generators give you a flat picture. Pixel art needs layers, frames, a fixed palette
+and exact pixels. This server lets an assistant work in Aseprite itself, so the result is
+a real sprite with layers, animation tags and a palette that you keep editing by hand.
+
+It is for people who make game art or sprites and want an assistant to do the repetitive
+parts: blocking out a sprite, filling frames, fixing a palette, checking an animation.
 
 ## Quick start
 
@@ -69,6 +78,21 @@ More in [Getting started](docs/getting-started.md).
 | **Preview** | `view_sprite` returns a PNG of any frames; `start_preview` serves exported GIFs on localhost. |
 | **Opt-in Lua** | `run_lua` exists only when you set `ASEPRITE_MCP_ALLOW_LUA=1`, and never in sandbox mode. |
 
+## How it works
+
+```mermaid
+flowchart LR
+  A[MCP client] -->|tool call| B[aseprite-mcp]
+  B -->|params.json| C["Aseprite --batch<br/>(bundled Lua)"]
+  C -->|temp file| D[".aseprite file"]
+  C -->|result| B
+  B -->|PNG, JSON| A
+```
+
+Every call starts Aseprite in batch mode with a fixed set of Lua scripts and a JSON file
+of parameters. No Lua is generated from your values. The whole call runs as one undoable
+transaction, and the sprite is replaced only after it succeeds.
+
 ## Tools
 
 72 tools, plus `run_lua` when enabled. Full parameters in [docs/tools.md](docs/tools.md).
@@ -104,17 +128,15 @@ palette presets `set_palette` accepts.
 - [Troubleshooting](docs/troubleshooting.md): error messages and fixes
 - [Tool reference](docs/tools.md): every tool with its parameters
 
-## Fan art
-
-Showcase sprites are unofficial fan art, see [assets/NOTICE.md](assets/NOTICE.md). They are not covered by
-the MIT license. This project is not affiliated with Aseprite or its authors.
-
 ## Contributing
 
 Issues and pull requests are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md). To
-report a vulnerability, see [SECURITY.md](SECURITY.md). Changes are listed in
-[CHANGELOG.md](CHANGELOG.md).
+report a vulnerability, see [SECURITY.md](SECURITY.md). Please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
 MIT, see [LICENSE](LICENSE). Copyright (c) 2026 HoangAnh.
+
+Aseprite is a trademark of its owners. This project is independent and is not affiliated
+with or endorsed by Aseprite or its authors. You need your own copy of Aseprite.
