@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- README banner, a short "Why" and "How it works" section, and a Code of Conduct;
+  `scripts/make_brand.py` builds the banner and the social preview image.
 - Homepage README and a `docs/` folder: getting started, concepts, batch, configuration,
   security, troubleshooting and fonts.
 - `docs/tools.md`, the tool reference, generated from the registry by
