@@ -11,7 +11,7 @@ An [MCP](https://modelcontextprotocol.io/) server that drives a local
 palettes, look at the result and export it. Everything lands in ordinary `.aseprite`
 files you can open in the editor.
 
-[Quick start](#quick-start) · [Highlights](#highlights) · [How it works](#how-it-works) · [Tools](#tools) · [Documentation](#documentation) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Highlights](#highlights) · [Tools](#tools) · [Documentation](#documentation) · [Contributing](#contributing)
 
 [![CI](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
