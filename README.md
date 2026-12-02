@@ -11,7 +11,7 @@ An [MCP](https://modelcontextprotocol.io/) server that drives a local
 palettes, look at the result and export it. Everything lands in ordinary `.aseprite`
 files you can open in the editor.
 
-[Quick start](#quick-start) · [Highlights](#highlights) · [How it works](#how-it-works) · [Tools](#tools) · [Documentation](#documentation) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Highlights](#highlights) · [Tools](#tools) · [Documentation](#documentation) · [Contributing](#contributing)
 
 [![CI](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/anhiiro/aseprite-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -77,21 +77,6 @@ More in [Getting started](docs/getting-started.md).
 | **Cross-platform** | Linux, macOS and Windows; CI runs the unit tests on all three. |
 | **Preview** | `view_sprite` returns a PNG of any frames; `start_preview` serves exported GIFs on localhost. |
 | **Opt-in Lua** | `run_lua` exists only when you set `ASEPRITE_MCP_ALLOW_LUA=1`, and never in sandbox mode. |
-
-## How it works
-
-```mermaid
-flowchart LR
-  A[MCP client] -->|tool call| B[aseprite-mcp]
-  B -->|params.json| C["Aseprite --batch<br/>(bundled Lua)"]
-  C -->|temp file| D[".aseprite file"]
-  C -->|result| B
-  B -->|PNG, JSON| A
-```
-
-Every call starts Aseprite in batch mode with a fixed set of Lua scripts and a JSON file
-of parameters. No Lua is generated from your values. The whole call runs as one undoable
-transaction, and the sprite is replaced only after it succeeds.
 
 ## Tools
 
