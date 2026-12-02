@@ -78,21 +78,6 @@ More in [Getting started](docs/getting-started.md).
 | **Preview** | `view_sprite` returns a PNG of any frames; `start_preview` serves exported GIFs on localhost. |
 | **Opt-in Lua** | `run_lua` exists only when you set `ASEPRITE_MCP_ALLOW_LUA=1`, and never in sandbox mode. |
 
-## How it works
-
-```mermaid
-flowchart LR
-  A[MCP client] -->|tool call| B[aseprite-mcp]
-  B -->|params.json| C["Aseprite --batch<br/>(bundled Lua)"]
-  C -->|temp file| D[".aseprite file"]
-  C -->|result| B
-  B -->|PNG, JSON| A
-```
-
-Every call starts Aseprite in batch mode with a fixed set of Lua scripts and a JSON file
-of parameters. No Lua is generated from your values. The whole call runs as one undoable
-transaction, and the sprite is replaced only after it succeeds.
-
 ## Tools
 
 72 tools, plus `run_lua` when enabled. Full parameters in [docs/tools.md](docs/tools.md).
