@@ -1,6 +1,7 @@
 """Stand-in for the aseprite binary, driven by params["fake"]."""
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -45,6 +46,11 @@ def main() -> int:
         for n in (1, 2):
             tmp.with_name(f"{tmp.stem}{n}{tmp.suffix}").write_text("frame")
         result_path.write_text(json.dumps({"ok": True, "results": [], "saved": True}))
+        return 0
+    if mode == "env":
+        data = {"ok": True, "results": [], "saved": False}
+        data["user_folder"] = os.environ.get("ASEPRITE_USER_FOLDER")
+        result_path.write_text(json.dumps(data))
         return 0
     if mode == "unicode":
         sys.stdout.buffer.write("pixel éè ☃ ".encode() + b"\xff\n")

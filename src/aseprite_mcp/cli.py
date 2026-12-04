@@ -26,6 +26,7 @@ def _check(settings: Settings) -> int:
     print(f"Root:     {settings.root}")
     print(f"Sandbox:  {'on' if settings.sandbox else 'off'}")
     print(f"Timeout:  {settings.timeout:g}s")
+    print(f"User dir: {settings.user_folder}")
     if settings.aseprite is None:
         configured = os.environ.get("ASEPRITE_PATH", "").strip()
         if configured:

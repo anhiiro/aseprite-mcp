@@ -4,7 +4,7 @@ import shutil
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_MAX_READ_PIXELS = 65536
@@ -33,6 +33,8 @@ class Settings:
     max_read_pixels: int
     max_scan_pixels: int = DEFAULT_MAX_SCAN_PIXELS
     max_batch_ops: int = DEFAULT_MAX_BATCH_OPS
+    # Aseprite's user folder for our runs; None leaves Aseprite's own choice.
+    user_folder: Path | None = None
 
 
 def _flag(env: Mapping[str, str], name: str) -> bool:
@@ -122,9 +124,30 @@ def _known_locations(env: Mapping[str, str], platform: str) -> list[Path]:
     ]
 
 
+def default_user_folder(
+    env: Mapping[str, str], platform: str = sys.platform, home: Path | None = None
+) -> Path:
+    """A folder of our own for Aseprite's settings and extensions, private to this user.
+
+    Not in the shared temp folder: on a multi-user machine someone else could create it
+    first and put an extension there that every run would execute.
+    """
+    home = home if home is not None else Path.home()
+    if platform == "win32":
+        local = env.get("LOCALAPPDATA")
+        base = Path(local) if local else home / "AppData" / "Local"
+    elif platform == "darwin":
+        base = home / "Library" / "Caches"
+    else:
+        xdg = env.get("XDG_CACHE_HOME", "")
+        base = Path(xdg) if PurePosixPath(xdg).is_absolute() else home / ".cache"
+    return base / "aseprite-mcp" / "aseprite-user"
+
+
 def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
     """Read the settings from the environment; raises ConfigError on a value it cannot use."""
     root = env.get("ASEPRITE_MCP_ROOT", "").strip()
+    user_folder = env.get("ASEPRITE_MCP_USER_FOLDER", "").strip()
     return Settings(
         aseprite=find_aseprite(env),
         root=Path(root).expanduser().resolve() if root else Path.cwd(),
@@ -137,4 +160,7 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         ),
         max_scan_pixels=_int(env, "ASEPRITE_MCP_MAX_SCAN_PIXELS", DEFAULT_MAX_SCAN_PIXELS, 1 << 30),
         max_batch_ops=_int(env, "ASEPRITE_MCP_MAX_BATCH_OPS", DEFAULT_MAX_BATCH_OPS, 100_000),
+        user_folder=Path(user_folder).expanduser().resolve()
+        if user_folder
+        else default_user_folder(env),
     )

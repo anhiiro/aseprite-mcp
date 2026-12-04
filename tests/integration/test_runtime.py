@@ -1,3 +1,5 @@
+import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,28 @@ from aseprite_mcp.runner import run_script
 PRELUDE_SPEC = Path(__file__).parent.parent / "lua" / "prelude_spec.lua"
 EASING_SPEC = Path(__file__).parent.parent / "lua" / "easing_spec.lua"
 BAYER_SPEC = Path(__file__).parent.parent / "lua" / "bayer_spec.lua"
+
+
+async def test_user_extensions_are_not_loaded(
+    ase_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    marker = tmp_path / "marker.txt"
+    theirs = tmp_path / "theirs"
+    probe = theirs / "extensions" / "probe"
+    probe.mkdir(parents=True)
+    probe.joinpath("package.json").write_text(
+        json.dumps({"name": "probe", "contributes": {"scripts": [{"path": "./probe.lua"}]}})
+    )
+    probe.joinpath("probe.lua").write_text(
+        f'function init(plugin) io.open("{marker.as_posix()}", "w"):close() end\n'
+    )
+    monkeypatch.setenv("ASEPRITE_USER_FOLDER", str(theirs))
+    ours = tmp_path / "ours"
+
+    await run_op(None, "_ping", {}, settings=replace(ase_settings, user_folder=ours), mutates=False)
+
+    assert not marker.exists()
+    assert ours.is_dir()
 
 
 async def test_create_and_info(ase_settings: Settings, make_sprite, tmp_path: Path):
