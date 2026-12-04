@@ -14,6 +14,7 @@ configuration (see [getting started](getting-started.md#add-it-to-a-client)).
 | `ASEPRITE_MCP_MAX_READ_PIXELS` | `65536` | Most pixels `read_pixels` returns per call, up to 16777216 |
 | `ASEPRITE_MCP_MAX_SCAN_PIXELS` | `16777216` | Most pixels `check_animation` scans for overlaps, up to 2^30 |
 | `ASEPRITE_MCP_MAX_BATCH_OPS` | `1000` | Most ops one `batch` call accepts, up to 100000 |
+| `ASEPRITE_MCP_USER_FOLDER` | a per-user cache folder, see below | Aseprite's user folder for the server's runs |
 | `ASEPRITE_MCP_FONT_DIRS` | none | Extra font folders for `draw_text`, separated like `PATH`; a folder with an Aseprite `fonts.xml` adds its pixel fonts |
 
 ## Value rules
@@ -31,3 +32,23 @@ configuration (see [getting started](getting-started.md#add-it-to-a-client)).
 Calls on the same file run one after another. Calls on different files run in parallel, up
 to `ASEPRITE_MCP_MAX_PROCS` Aseprite processes at a time; the rest wait. Raise the timeout
 for very large sprites or long batches.
+
+## Aseprite's user folder
+
+Aseprite loads every extension in its user folder at startup, batch runs included, and
+writes its log, brushes and default palette there. So that your extensions do not run on
+every call and the server does not touch your editor's settings, the server gives
+Aseprite a folder of its own:
+
+- Linux: `$XDG_CACHE_HOME/aseprite-mcp/aseprite-user`, or `~/.cache/...` without it
+- macOS: `~/Library/Caches/aseprite-mcp/aseprite-user`
+- Windows: `%LOCALAPPDATA%\aseprite-mcp\aseprite-user`
+
+New sprites take their palette, and runs their preferences, from this folder, which starts
+with Aseprite's defaults. Extensions placed by hand in Aseprite's `data/extensions` folder
+(under `%APPDATA%\Aseprite` on Windows, `~/.config/aseprite` on Linux) are not covered:
+Aseprite looks there regardless, so they still load.
+The server passes the folder to Aseprite as `ASEPRITE_USER_FOLDER`, so a value you set
+for your editor does not reach its runs. Set `ASEPRITE_MCP_USER_FOLDER` to use another
+folder, for example your own Aseprite user folder if you want its extensions and default
+palette. `aseprite-mcp --check` shows the folder in use.

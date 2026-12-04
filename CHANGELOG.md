@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Aseprite runs use a user folder of their own (`ASEPRITE_MCP_USER_FOLDER`), so the
+  extensions in your Aseprite user folder no longer run on every call and the server no
+  longer writes its log, brushes and palette there. New sprites take Aseprite's default
+  palette and preferences instead of yours.
 - `run_lua` returns NaN and infinity as `"nan"`, `"inf"` and `"-inf"` on every OS; on
   Windows NaN came back as `"-nan(ind)"`.
 

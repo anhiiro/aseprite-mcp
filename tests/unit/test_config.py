@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aseprite_mcp.config import ConfigError, find_aseprite, load_settings
+from aseprite_mcp.config import ConfigError, default_user_folder, find_aseprite, load_settings
 
 
 @pytest.mark.parametrize("raw", ["abc", "inf", "-1", "nan", "0", "1e-9", "86400"])
@@ -91,6 +91,28 @@ def test_true_spellings_turn_sandbox_on(raw):
 
 def test_scan_pixel_limit_from_env():
     assert load_settings({"ASEPRITE_MCP_MAX_SCAN_PIXELS": "500"}).max_scan_pixels == 500
+
+
+def test_user_folder_default_is_per_user_on_each_platform():
+    home = Path("/home/u")
+    tail = Path("aseprite-mcp/aseprite-user")
+    assert (
+        default_user_folder({"LOCALAPPDATA": "D:/Local"}, "win32", home) == Path("D:/Local") / tail
+    )
+    assert default_user_folder({}, "win32", home) == home / "AppData/Local" / tail
+    assert default_user_folder({}, "darwin", home) == home / "Library/Caches" / tail
+    assert default_user_folder({"XDG_CACHE_HOME": "/c"}, "linux", home) == Path("/c") / tail
+    # A relative XDG_CACHE_HOME is invalid by the spec and ignored.
+    assert default_user_folder({"XDG_CACHE_HOME": "c"}, "linux", home) == home / ".cache" / tail
+
+
+def test_user_folder_from_env(tmp_path):
+    s = load_settings({"ASEPRITE_MCP_USER_FOLDER": str(tmp_path / "ase")})
+    assert s.user_folder == (tmp_path / "ase").resolve()
+
+
+def test_user_folder_defaults_when_unset():
+    assert load_settings({}).user_folder == default_user_folder({})
 
 
 def test_find_aseprite_env_wins(tmp_path):

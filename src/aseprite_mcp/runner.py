@@ -154,12 +154,31 @@ def _spawn_options() -> dict[str, Any]:
     return {"start_new_session": True}
 
 
-async def _execute(argv: list[str], timeout: float) -> tuple[int, str, str]:
+def _child_env(settings: Settings) -> dict[str, str] | None:
+    # Aseprite runs every extension in its user folder at startup, batch mode included,
+    # and writes its log, brushes and default palette there. A folder of our own keeps
+    # the user's extensions out of our runs and our runs out of their settings.
+    if settings.user_folder is None:
+        return None
+    try:
+        settings.user_folder.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        raise AsepriteError(
+            f"Could not create the Aseprite user folder {settings.user_folder}: "
+            f"{e.strerror or e}. Set ASEPRITE_MCP_USER_FOLDER to a writable folder."
+        ) from None
+    return {**os.environ, "ASEPRITE_USER_FOLDER": str(settings.user_folder)}
+
+
+async def _execute(
+    argv: list[str], timeout: float, env: dict[str, str] | None = None
+) -> tuple[int, str, str]:
     proc = await asyncio.create_subprocess_exec(
         *argv,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        env=env,
         **_spawn_options(),
     )
     try:
@@ -263,7 +282,7 @@ async def _run_locked(
                 "--script",
                 str(script),
             ]
-            code, stdout, stderr = await _execute(argv, settings.timeout)
+            code, stdout, stderr = await _execute(argv, settings.timeout, _child_env(settings))
             data = _read_result(result_path)
 
         if data is None:

@@ -10,8 +10,12 @@ def test_cli_version(capsys):
 def test_cli_check_reports_missing_binary(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("ASEPRITE_PATH", str(tmp_path / "no-such-aseprite"))
 
+    monkeypatch.setenv("ASEPRITE_MCP_USER_FOLDER", str(tmp_path / "ase-user"))
+
     assert main(["--check"]) == 1
-    assert "ASEPRITE_PATH" in capsys.readouterr().err
+    captured = capsys.readouterr()
+    assert "ASEPRITE_PATH" in captured.err
+    assert f"User dir: {(tmp_path / 'ase-user').resolve()}" in captured.out
 
 
 def test_cli_rejects_unknown_option(capsys):

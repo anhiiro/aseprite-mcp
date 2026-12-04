@@ -77,6 +77,28 @@ async def test_unicode_output_decodes(settings: Settings):
     assert "�" in result.stdout
 
 
+async def test_user_folder_is_passed_and_created(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # The user's own setting is for their editor; ours replaces it for the child.
+    monkeypatch.setenv("ASEPRITE_USER_FOLDER", str(tmp_path / "theirs"))
+    folder = tmp_path / "ours" / "aseprite-user"
+    result = await run_script(
+        SCRIPT, {"fake": "env"}, settings=replace(settings, user_folder=folder)
+    )
+    assert result.data["user_folder"] == str(folder)
+    assert folder.is_dir()
+
+
+async def test_user_folder_that_cannot_be_made_is_reported(settings: Settings, tmp_path: Path):
+    blocker = tmp_path / "file"
+    blocker.write_text("")
+    with pytest.raises(AsepriteError, match="ASEPRITE_MCP_USER_FOLDER"):
+        await run_script(
+            SCRIPT, {"fake": "env"}, settings=replace(settings, user_folder=blocker / "sub")
+        )
+
+
 async def test_missing_binary_message(settings: Settings):
     with pytest.raises(AsepriteError, match="ASEPRITE_PATH"):
         await run_script(SCRIPT, {"fake": "ok"}, settings=replace(settings, aseprite=None))
