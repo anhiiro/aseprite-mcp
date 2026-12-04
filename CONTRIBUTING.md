@@ -27,6 +27,10 @@ found. To run them, point `ASEPRITE_PATH` at your executable:
 ASEPRITE_PATH=/path/to/aseprite .venv/bin/pytest
 ```
 
+CI has no Aseprite, so these tests never run there. Before a release, run the whole suite
+against a real Aseprite on Windows as well as on Linux or macOS: the C library differs
+between them, and some output (for example how a number prints) differs with it.
+
 Layout: `tests/unit` for pure Python, `tests/integration` for tools against a real
 Aseprite, `tests/lua` for the Lua scripts they run. A bug fix starts with a test that
 fails without the fix.

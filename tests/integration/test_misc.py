@@ -125,10 +125,13 @@ async def test_run_lua_output_truncated_at_limit(lua):
 
 
 async def test_run_lua_unencodable_return_value_becomes_text(lua):
-    result = await lua(script="return { f = print, n = 0/0 }")
+    result = await lua(script="return { f = print, n = 0/0, p = math.huge, m = -math.huge }")
 
     assert result["result"]["f"].startswith("function")
-    assert result["result"]["n"] in ("nan", "-nan")
+    # The same text on every OS: the C library spells NaN "-nan(ind)" on Windows.
+    assert result["result"]["n"] == "nan"
+    assert result["result"]["p"] == "inf"
+    assert result["result"]["m"] == "-inf"
 
 
 async def test_run_lua_cyclic_return_value_rejected(lua):

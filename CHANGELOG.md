@@ -18,6 +18,11 @@ All notable changes to this project are documented here. The format follows
 - Tests that keep the docs honest: generated reference up to date, tool names, environment
   variables and links valid.
 
+### Fixed
+
+- `run_lua` returns NaN and infinity as `"nan"`, `"inf"` and `"-inf"` on every OS; on
+  Windows NaN came back as `"-nan(ind)"`.
+
 ## [0.1.0] - 2026-11-25
 
 The first version (date of the first commit).
