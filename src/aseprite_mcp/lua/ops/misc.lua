@@ -109,8 +109,16 @@ local function to_json(value, seen)
     return clean_text(value)
   end
   if kind == "number" then
-    if value ~= value or value == math.huge or value == -math.huge then
-      return tostring(value)
+    -- Spelled out: tostring follows the C library, which writes NaN as "-nan(ind)"
+    -- on Windows and "nan" or "-nan" elsewhere.
+    if value ~= value then
+      return "nan"
+    end
+    if value == math.huge then
+      return "inf"
+    end
+    if value == -math.huge then
+      return "-inf"
     end
     return value
   end
