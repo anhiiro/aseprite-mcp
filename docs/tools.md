@@ -35,7 +35,7 @@ Create a sprite file with one layer and one frame and return its info.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `width` | int 1..4096 | required | Width in pixels |
 | `height` | int 1..4096 | required | Height in pixels |
 | `color_mode` | rgb / grayscale / indexed | `"rgb"` | Colour mode |
@@ -50,7 +50,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 
 ### `set_color_mode`
 
@@ -60,7 +60,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `mode` | rgb / grayscale / indexed | required | Colour mode |
 
 ### `resize_sprite`
@@ -71,7 +71,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `width` | int 1..4096 | required | Width in pixels |
 | `height` | int 1..4096 | required | Height in pixels |
 
@@ -83,7 +83,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `rect` | Rect {x, y, w, h} | required | Area to keep, in canvas pixels |
 
 ### `save_copy`
@@ -94,8 +94,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `output` | string | required | File to write; relative paths resolve against the root |
+| `path` | string | required | Sprite file |
+| `output` | string | required | File to write |
 | `overwrite` | bool | `false` | Replace the file if it already exists |
 
 ## Layers
@@ -110,7 +110,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Layer name |
 | `kind` | normal / group / tilemap | `"normal"` | What to add |
 | `parent` | string | `""` | Group to add the layer to; empty for the top level |
@@ -124,8 +124,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `new_name` | string | `null` | New layer name |
 | `visible` | bool | `null` | Show or hide the layer |
 | `locked` | bool | `null` | Lock or unlock the layer against pixel and cel edits |
@@ -142,8 +142,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 
 ### `duplicate_layer`
 
@@ -153,8 +153,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `new_name` | string | `null` | New layer name |
 
 ### `merge_layer_down`
@@ -165,8 +165,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 
 ### `flatten_sprite`
 
@@ -176,7 +176,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 
 ## Frames and tags
 
@@ -190,7 +190,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `count` | int 1..512 | `1` | Frames to add |
 | `after` | int >= 0 | `null` | Insert after this frame; 0 inserts at the start, null appends |
 | `duration_ms` | int 1..65535 | `null` | Duration of the new frames |
@@ -204,7 +204,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
 ### `set_frame_duration`
@@ -215,7 +215,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `duration_ms` | int 1..65535 | required | Frame duration in milliseconds |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
@@ -227,7 +227,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `source` | int >= 1 | required | 1-based frame number |
 | `targets` | string or int | required | Frames to copy into ("2", "3-6", "all"), or "append:N" to add N empty frames at the end and copy into those |
 | `layers` | string[] (at least 1) | `null` | Layers to copy (a group means all layers in it); null for all |
@@ -242,7 +242,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Tag name, matched exactly |
 | `from_frame` | int >= 1 | required | 1-based frame number |
 | `to_frame` | int >= 1 | required | 1-based frame number |
@@ -257,7 +257,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Tag name, matched exactly |
 
 ## Cels
@@ -272,8 +272,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `x` | int -65535..65535 | `null` | Cel left edge in sprite pixels |
 | `y` | int -65535..65535 | `null` | Cel top edge in sprite pixels |
@@ -290,8 +290,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
 ### `tween_cels`
@@ -302,8 +302,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `property` | position / opacity / scale | required | What to animate |
 | `start` | number or XY {x, y} | required | position: {x, y} cel position; opacity: 0..255; scale: a factor or {x, y} factors, 0.05..16 |
@@ -321,8 +321,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `amplitude_x` | number -4096..4096 | `0` | Horizontal swing in pixels |
 | `amplitude_y` | number -4096..4096 | `0` | Vertical swing in pixels |
@@ -341,9 +341,9 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `pixels` | Pixel {x, y, color}[] (1..16384 items) | required | Pixels as {x, y, color} |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
 
@@ -355,15 +355,15 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `points` | Point {x, y}[] (2..4096 items) | required | Line vertices as {x, y}, in order |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `thickness` | int 1..64 | `1` | Brush size in pixels |
 | `closed` | bool | `false` | Also connect the last point to the first |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `draw_rect`
 
@@ -373,15 +373,15 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `rect` | Rect {x, y, w, h} | required | Rectangle in canvas pixels |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `fill` | bool | `false` | Fill the shape; false draws the outline only |
 | `thickness` | int 1..64 | `1` | Outline width inside the rect; ignored with fill |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `draw_ellipse`
 
@@ -391,17 +391,17 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `cx` | int -65535..65535 | required | Centre x |
 | `cy` | int -65535..65535 | required | Centre y |
 | `rx` | int 0..4096 | required | Horizontal radius in pixels |
 | `ry` | int 0..4096 | required | Vertical radius in pixels |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `fill` | bool | `false` | Fill the shape; false draws the outline only |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `draw_polygon`
 
@@ -411,14 +411,14 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `points` | Point {x, y}[] (3..4096 items) | required | Corners as {x, y}, in order |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `fill` | bool | `true` | Fill the shape; false draws the outline only |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `fill_area`
 
@@ -428,13 +428,13 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `x` | int -65535..65535 | required | Seed pixel x |
 | `y` | int -65535..65535 | required | Seed pixel y |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `contiguous` | bool | `true` | false: replace every matching pixel of the layer's canvas |
 | `tolerance` | int 0..255 | `0` | Largest per-channel RGBA difference that matches |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
 
@@ -446,15 +446,15 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to paint |
 | `colors` | string[] (2..16 items) | required | Gradient stops, evenly spaced |
 | `direction` | horizontal / vertical | `"horizontal"` | horizontal runs left to right |
 | `dither` | none / bayer2 / bayer4 / bayer8 | `"none"` | Ordered dithering between stops; none gives hard bands |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `fill_pattern`
 
@@ -464,16 +464,16 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to paint |
 | `color_a` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `color_b` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `density` | number 0..1 | required | Share of pixels that get color_b |
 | `matrix` | bayer2 / bayer4 / bayer8 | `"bayer4"` | Bayer matrix size of the pattern |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `draw_ascii`
 
@@ -483,16 +483,16 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `x` | int -65535..65535 | required | Canvas x of the top-left pixel |
 | `y` | int -65535..65535 | required | Canvas y of the top-left pixel |
 | `rows` | string[] (1..256 items) | required | Art rows, top to bottom |
 | `legend` | object | required | Character -> colour |
 | `outline` | string | `null` | Colour for a 1-pixel ring around the art |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ### `draw_isometric_box`
 
@@ -502,7 +502,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `x` | int -65535..65535 | required | x of the top corner of the top face |
 | `y` | int -65535..65535 | required | y of the top corner of the top face |
 | `w` | int 1..128 | required | Tiles along the right-going axis |
@@ -512,10 +512,10 @@ batchable
 | `left` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `right` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `outline` | string | `null` | Colour for a 1-pixel ring around the box |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ## Text
 
@@ -558,7 +558,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `text` | string | required | Text, at most 2000 characters; '\n' starts a new line |
 | `x` | int -65535..65535 | required | Canvas x of the anchor point |
 | `y` | int -65535..65535 | required | Canvas y of the anchor point |
@@ -575,10 +575,10 @@ batchable
 | `shadow_dy` | int -16..16 | `1` | Shadow offset downwards |
 | `letter_spacing` | int -8..32 | `0` | Extra px between characters |
 | `line_spacing` | int -64..256 | `0` | Extra px between lines |
-| `layer` | string | `""` | Layer name or 'group/child' path; empty = the bottom-most normal layer |
+| `layer` | string | `""` | Layer name or 'group/child' path; empty = bottom-most normal layer |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `create_cel` | bool | `true` | Add an empty cel when the layer has none in that frame |
-| `blend` | bool | `false` | false: pixels get exactly this colour (transparent erases, except on a background layer, which ignores alpha); true: the colour is alpha-blended over what is there. On indexed sprites the result snaps to the nearest palette entry, so a faint colour paints a solid one |
+| `blend` | bool | `false` | false writes the colour as is (transparent erases; a background layer ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette entry, so faint colours paint solid |
 
 ## Regions and transforms
 
@@ -592,8 +592,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to move |
 | `dx` | int -65535..65535 | required | Pixels to move by; negative goes left or up |
 | `dy` | int -65535..65535 | required | Pixels to move by; negative goes left or up |
@@ -611,8 +611,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to clear |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
@@ -624,7 +624,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `axis` | horizontal / vertical | required | horizontal mirrors left-right, vertical mirrors top-bottom |
 | `layer` | string | `null` | Layer name or 'group/child' path; leave out for every layer |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
@@ -637,7 +637,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `angle` | 90 / 180 / 270 | required | Degrees clockwise |
 | `layer` | string | `null` | Layer name or 'group/child' path; leave out for every layer |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
@@ -654,7 +654,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 
 ### `set_palette`
 
@@ -664,7 +664,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `colors` | string[] (1..256 items) | `null` | 1 to 256 colours |
 | `preset` | pico8 / gameboy / db16 / db32 / sweetie16 / endesga32 / nes | `null` | A preset palette, see aseprite://palettes |
 
@@ -689,8 +689,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `mappings` | ColorMapping {from, to}[] (1..256 items) | required | [{"from": colour, "to": colour}] |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `tolerance` | int 0..255 | `0` | Largest difference per channel (r, g, b, a) that matches |
@@ -704,8 +704,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
 | `hue` | int -180..180 | `0` | Degrees to turn the hue |
@@ -723,8 +723,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `place` | outside / inside | `"outside"` | outside: paint the transparent pixels around shapes; inside: recolour the shapes' own edge pixels |
@@ -739,8 +739,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `matrix` | brightness / contrast / negative / blur-3x3 / blur-3x3-hard / blur-5x5 / blur-7x7 / blur-9x9 / blur-17x17 / blur-5x3-left / blur-17x3-left / blur-3x17-top / blur-5x5-diagonal(\) / blur-5x5-diagonal(/) / sharpen-3x3 / sharpen-5x5 / sharpen-7x7 / edges-find / edges-find-horizontal / edges-find-vertical / misc-contour / misc-texturize / misc-emboss / misc-marmolize / misc-rock / misc-rock-edges / drunk-3x3_x / drunk-3x3_+ / drunk-5x5_x / drunk-5x5_+ / drunk-7x7_x / drunk-7x7_+ / drunk-9x9_x / drunk-9x9_+ / drunk-17x17_x / drunk-17x17_+ / drunk-17x17_o / outline-transparent-layer-(cross) / outline-transparent-layer-(square) | required | Which convolution matrix to run |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
@@ -753,8 +753,8 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `path` | string | required | Sprite file |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
 ### `extract_palette`
@@ -765,7 +765,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `max_colors` | int 2..256 | `16` | Most colours to return, counting a transparent slot |
 | `with_alpha` | bool | `false` | Keep semi-transparent colours apart instead of opaque |
 
@@ -781,7 +781,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to read |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 | `frame` | int >= 1 | `1` | 1-based frame number |
@@ -795,7 +795,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 
@@ -807,7 +807,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frame_a` | int >= 1 | required | 1-based frame number |
 | `frame_b` | int >= 1 | required | 1-based frame number |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
@@ -821,7 +821,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `top` | int 1..256 | `16` | Most colours to list |
 
@@ -833,7 +833,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 
@@ -845,7 +845,7 @@ read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 | `scale` | int 1..32 | `null` | Screen pixels per sprite pixel |
@@ -866,7 +866,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `required_layers` | string[] (up to 256) | `null` | Layers that must exist |
 | `layer_frame_ranges` | object | `null` | Layer name or path -> the frames it may have pixels in, e.g. {"Sword": "3-5"}; a group covers all its layers |
@@ -880,7 +880,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
 | `ensure_layers` | string[] (up to 256) | `null` | Layers to create when missing; 'group/name' creates it in that group |
 | `layer_order` | string[] (up to 256) | `null` | Sibling layers in the wanted order, bottom first |
@@ -895,7 +895,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `target` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `target` | string | required | Sprite file |
 | `source` | string | required | Sprite file to copy from; it is not changed |
 | `layers` | string[] (1..256 items) | required | Source layers or groups |
 | `replace` | bool | `false` | Replace a top-level target layer with the same name |
@@ -913,7 +913,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Slice name |
 | `rect` | Rect {x, y, w, h} | required | Slice bounds in canvas pixels |
 | `center` | Rect {x, y, w, h} | `null` | 9-slice centre, relative to the slice's top-left; must fit inside it |
@@ -928,7 +928,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Slice name |
 | `rect` | Rect {x, y, w, h} | `null` | New bounds in canvas pixels |
 | `center` | Rect {x, y, w, h} | `null` | 9-slice centre, relative to the slice's top-left; must fit inside it |
@@ -942,7 +942,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 
 ### `delete_slice`
 
@@ -952,7 +952,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `name` | string | required | Slice name |
 
 ## Tilemaps
@@ -967,7 +967,7 @@ batchable · read-only
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `layer` | string | required | Tilemap layer name or 'group/child' path |
 | `frame` | int >= 1 | `1` | 1-based frame number |
 | `rect` | Rect {x, y, w, h} | `null` | Cells to read, in tiles: x=col, y=row, w and h; default whole grid |
@@ -980,7 +980,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `layer` | string | required | Tilemap layer name or 'group/child' path |
 | `tile_index` | int >= 1 | required | Tile to paint; the tileset's tile count adds a new tile |
 | `pixels` | Pixel {x, y, color}[] (1..65536 items) | required | Pixels as {x, y, color} in the tile |
@@ -993,7 +993,7 @@ batchable
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `layer` | string | required | Tilemap layer name or 'group/child' path |
 | `frame` | int >= 1 | required | 1-based frame number |
 | `tiles` | TileCell {col, row, index}[] (1..4096 items) | required | Cells as {col, row, index} |
@@ -1008,7 +1008,7 @@ Render the sprite to .png, .gif, .webp, .bmp, .tga or .qoi; the sprite is not ch
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `output` | string | required | Image file to write; the extension picks the format |
 | `frames` | string or int | `null` | Frames: a number, "1-4", "1-4,7" or "all"; default see below |
 | `tag` | string | `null` | Export this tag's frames |
@@ -1023,7 +1023,7 @@ Lay the frames out in one image with Aseprite's sprite sheet exporter.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `output` | string | required | Sheet image: .png, .bmp, .tga or .qoi |
 | `data_output` | string | `null` | JSON file describing the frames; default none |
 | `sheet_type` | horizontal / vertical / rows / columns / packed | `"horizontal"` | Layout: one row, one column, a grid filled by rows or columns, or packed |
@@ -1039,7 +1039,7 @@ Write one canvas-sized PNG per layer of one frame; the sprite is not changed.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `output_dir` | string | required | Folder for the PNG files; created when missing |
 | `include_hidden` | bool | `false` | Export hidden layers too |
 | `frame` | int >= 1 | `1` | 1-based frame to export |
@@ -1051,9 +1051,9 @@ Draw an image file into a layer at (x, y), over the pixels already there.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `image` | string | required | Image file to draw in (png, gif, bmp, jpg, webp, ...) |
-| `layer` | string | required | Layer name, or a 'group/child' path for nested layers |
+| `layer` | string | required | Layer name or 'group/child' path |
 | `frame` | int >= 1 | `1` | 1-based frame |
 | `x` | int -65535..65535 | `0` | Canvas x of the image's left edge |
 | `y` | int -65535..65535 | `0` | Canvas y of the image's top edge |
@@ -1084,7 +1084,7 @@ Run several single-step tools on one sprite in one go and return their results i
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | string | required | Sprite file. Relative paths resolve against the server root. |
+| `path` | string | required | Sprite file |
 | `ops` | BatchItem {tool, args}[] (at least 1) | required | Tools to run, in order, as {tool, args} |
 
 ### `pixel_art_guide`
@@ -1106,5 +1106,5 @@ opt-in: needs `ASEPRITE_MCP_ALLOW_LUA=1`, never in sandbox mode
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `script` | string | required | Lua source run inside Aseprite |
-| `path` | string | `null` | Sprite to open first; relative paths resolve against the root |
+| `path` | string | `null` | Sprite to open first |
 | `save` | bool | `false` | Save the sprite when the script succeeds |

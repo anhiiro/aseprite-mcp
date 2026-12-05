@@ -21,14 +21,15 @@ Finisher = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
 
 SpritePath = Annotated[
     str,
-    Field(description="Sprite file. Relative paths resolve against the server root."),
+    # The server instructions say how relative paths resolve, once for every tool.
+    Field(description="Sprite file"),
 ]
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True)
 
-# Appended to tools that clients tend to call many times in a row; a batch of 50 small
-# draws takes about as long as one call, 50 separate calls take 30 times longer.
-BATCH_HINT = "Doing many of these in a row? Send them in one `batch` call on the same file; it is much faster than separate calls."
+# Appended to tools that clients tend to call many times in a row; 50 small draws take
+# about 750 ms as separate calls and 20 ms as one batch (with workers, Windows).
+BATCH_HINT = "Many in a row? One `batch` call on the same file is much faster."
 
 # tool name -> (op name, mutates, builder)
 BATCHABLE: dict[str, tuple[str, bool, Builder]] = {}

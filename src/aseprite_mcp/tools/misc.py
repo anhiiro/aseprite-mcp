@@ -70,7 +70,7 @@ async def run_lua(
     script: Annotated[str, Field(description="Lua source run inside Aseprite")],
     path: Annotated[
         str | None,
-        Field(description="Sprite to open first; relative paths resolve against the root"),
+        Field(description="Sprite to open first"),
     ] = None,
     save: Annotated[bool, Field(description="Save the sprite when the script succeeds")] = False,
 ) -> dict[str, Any]:

@@ -4,6 +4,7 @@ from functools import cache
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import Tool as MCPTool
 from pydantic import ValidationError
 
 from . import __version__
@@ -11,6 +12,7 @@ from .config import Settings, load_settings
 from .errors import ToolError, describe_invalid
 from .preview import preview
 from .runner import close_workers
+from .schema import compact_tool
 
 INSTRUCTIONS = """\
 Draw and animate pixel art in Aseprite files. Every tool works on a file path;
@@ -51,6 +53,9 @@ async def _lifespan(_: FastMCP) -> AsyncIterator[None]:
 
 
 class _Server(FastMCP):
+    async def list_tools(self) -> list[MCPTool]:
+        return [compact_tool(tool) for tool in await super().list_tools()]
+
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         try:
             return await super().call_tool(name, arguments)

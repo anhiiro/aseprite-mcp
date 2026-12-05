@@ -12,7 +12,7 @@ MAX_POINTS = 4096
 
 DrawLayer = Annotated[
     str,
-    Field(description="Layer name or 'group/child' path; empty = the bottom-most normal layer"),
+    Field(description="Layer name or 'group/child' path; empty = bottom-most normal layer"),
 ]
 DrawFrame = Annotated[int, Field(ge=1, description="1-based frame number")]
 CreateCel = Annotated[
@@ -21,10 +21,9 @@ CreateCel = Annotated[
 Blend = Annotated[
     bool,
     Field(
-        description="false: pixels get exactly this colour (transparent erases, except on "
-        "a background layer, which ignores alpha); "
-        "true: the colour is alpha-blended over what is there. On indexed sprites the "
-        "result snaps to the nearest palette entry, so a faint colour paints a solid one"
+        description="false writes the colour as is (transparent erases; a background layer "
+        "ignores alpha); true alpha-blends it. Indexed sprites snap to the nearest palette "
+        "entry, so faint colours paint solid"
     ),
 ]
 Thickness = Annotated[int, Field(ge=1, le=64, description="Brush size in pixels")]
