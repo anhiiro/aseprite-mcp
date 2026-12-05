@@ -225,3 +225,8 @@ __marimo__/
 internal/*
 .superpowers/
 .etk/
+
+# Local Claude Code data, e.g. eval results under .claude/hillclimb
+.claude/
+# Local benchmarks and evals, e.g. bench/tool_eval (bench/bench.py stays tracked)
+bench/
