@@ -118,7 +118,10 @@ async def export(
     ],
     frames: Annotated[
         FrameSpec | None,
-        Field(description='Frames: a number, "1-4", "1-4,7" or "all"; default see below'),
+        Field(
+            description="Frames, 1-based: a number like 3, a range like 1-4, a list like "
+            "1-4,7, or all; default see below"
+        ),
     ] = None,
     tag: Annotated[str | None, Field(min_length=1, description="Export this tag's frames")] = None,
     layer: Annotated[

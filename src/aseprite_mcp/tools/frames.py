@@ -2,7 +2,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, StrictInt
 
-from ..ranges import FrameSpec, parse_frames
+from ..ranges import FrameSpec, parse_frames, unquote
 from ._registry import op_tool
 
 MAX_NEW_FRAMES = 512
@@ -54,8 +54,8 @@ def set_frame_duration(duration_ms: DurationMs, frames: FrameSpec = "all") -> di
 
 
 def _targets(targets: str | StrictInt) -> dict[str, Any]:
-    if isinstance(targets, str) and targets.strip().lower().startswith("append:"):
-        count = targets.split(":", 1)[1].strip()
+    if isinstance(targets, str) and unquote(targets).lower().startswith("append:"):
+        count = unquote(targets).split(":", 1)[1].strip()
         if not count.isdigit() or not 1 <= int(count) <= MAX_NEW_FRAMES:
             raise ValueError(f"invalid targets {targets!r}: append:N needs N from 1 to 512")
         return {"targets": None, "append": int(count)}
@@ -68,7 +68,7 @@ def copy_frames(
     targets: Annotated[
         str | StrictInt,
         Field(
-            description='Frames to copy into ("2", "3-6", "all"), or "append:N" to add N '
+            description="Frames to copy into, like 2, 3-6 or all; or append:N to add N "
             "empty frames at the end and copy into those"
         ),
     ],
