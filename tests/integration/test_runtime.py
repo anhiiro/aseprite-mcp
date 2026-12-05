@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from aseprite_mcp import runner
 from aseprite_mcp.config import Settings
 from aseprite_mcp.errors import AsepriteError
 from aseprite_mcp.ops import Op, run_op, run_ops
@@ -205,3 +206,36 @@ async def test_bayer_spec(ase_settings: Settings):
     result = await run_script(BAYER_SPEC, {}, settings=ase_settings)
 
     assert result.data["checks"] == 8
+
+
+# Long-lived workers (on by default): a call must not see anything of the one before.
+
+GLOBALS_SCRIPT = Path(__file__).parent.parent / "lua" / "globals.lua"
+
+
+async def test_worker_keeps_no_globals_between_calls(ase_settings: Settings):
+    assert ase_settings.workers > 0
+    for _ in range(2):
+        result = await run_script(GLOBALS_SCRIPT, {}, settings=ase_settings)
+        assert (result.data["runs"], result.data["prelude_runs"]) == (1, 1)
+
+
+async def test_worker_rereads_a_file_changed_between_calls(ase_settings: Settings, make_sprite):
+    path = await make_sprite(ase_settings.root, w=8, h=8)
+    info = await run_op(path, "sprite_info", {}, settings=ase_settings, mutates=False)
+    assert info["width"] == 8
+
+    await make_sprite(ase_settings.root, w=16, h=16)
+    info = await run_op(path, "sprite_info", {}, settings=ase_settings, mutates=False)
+    assert info["width"] == 16
+
+
+async def test_worker_survives_a_failed_op(ase_settings: Settings):
+    await run_op(None, "_ping", {}, settings=ase_settings, mutates=False)
+    (worker,) = runner._state().idle_workers()
+
+    with pytest.raises(AsepriteError, match=r"ops/sprite\.lua:\d+"):
+        await run_op(None, "_ping", {"crash": True}, settings=ase_settings, mutates=False)
+    await run_op(None, "_ping", {}, settings=ase_settings, mutates=False)
+
+    assert runner._state().idle_workers() == [worker]

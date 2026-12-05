@@ -35,6 +35,8 @@ class Settings:
     max_batch_ops: int = DEFAULT_MAX_BATCH_OPS
     # Aseprite's user folder for our runs; None leaves Aseprite's own choice.
     user_folder: Path | None = None
+    # Aseprite processes kept running between calls; 0 starts one for every call.
+    workers: int = 0
 
 
 def _flag(env: Mapping[str, str], name: str) -> bool:
@@ -48,16 +50,16 @@ def _flag(env: Mapping[str, str], name: str) -> bool:
     )
 
 
-def _int(env: Mapping[str, str], name: str, default: int, high: int) -> int:
+def _int(env: Mapping[str, str], name: str, default: int, high: int, low: int = 1) -> int:
     value = env.get(name, "").strip()
     if not value:
         return default
     try:
         n = int(value)
     except ValueError:
-        n = 0
-    if not 1 <= n <= high:
-        raise ConfigError(f"{name}={env[name]!r} must be a whole number from 1 to {high}")
+        n = low - 1
+    if not low <= n <= high:
+        raise ConfigError(f"{name}={env[name]!r} must be a whole number from {low} to {high}")
     return n
 
 
@@ -148,12 +150,13 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
     """Read the settings from the environment; raises ConfigError on a value it cannot use."""
     root = env.get("ASEPRITE_MCP_ROOT", "").strip()
     user_folder = env.get("ASEPRITE_MCP_USER_FOLDER", "").strip()
+    max_procs = _int(env, "ASEPRITE_MCP_MAX_PROCS", min(4, os.cpu_count() or 1), MAX_PROCS)
     return Settings(
         aseprite=find_aseprite(env),
         root=Path(root).expanduser().resolve() if root else Path.cwd(),
         sandbox=_flag(env, "ASEPRITE_MCP_SANDBOX"),
         timeout=_timeout(env),
-        max_procs=_int(env, "ASEPRITE_MCP_MAX_PROCS", min(4, os.cpu_count() or 1), MAX_PROCS),
+        max_procs=max_procs,
         allow_lua=_flag(env, "ASEPRITE_MCP_ALLOW_LUA"),
         max_read_pixels=_int(
             env, "ASEPRITE_MCP_MAX_READ_PIXELS", DEFAULT_MAX_READ_PIXELS, 4096 * 4096
@@ -163,4 +166,5 @@ def load_settings(env: Mapping[str, str] = os.environ) -> Settings:
         user_folder=Path(user_folder).expanduser().resolve()
         if user_folder
         else default_user_folder(env),
+        workers=_int(env, "ASEPRITE_MCP_WORKERS", max_procs, MAX_PROCS, low=0),
     )

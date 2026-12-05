@@ -10,6 +10,7 @@ from . import __version__
 from .config import Settings, load_settings
 from .errors import ToolError, describe_invalid
 from .preview import preview
+from .runner import close_workers
 
 INSTRUCTIONS = """\
 Draw and animate pixel art in Aseprite files. Every tool works on a file path;
@@ -46,6 +47,7 @@ async def _lifespan(_: FastMCP) -> AsyncIterator[None]:
         yield
     finally:
         preview.stop()
+        await close_workers()
 
 
 class _Server(FastMCP):

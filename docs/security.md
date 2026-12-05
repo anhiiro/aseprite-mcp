@@ -18,6 +18,13 @@ programs. It is only registered when `ASEPRITE_MCP_ALLOW_LUA=1`, and never in sa
 mode (each call checks both again). Turn it on only in setups where you trust whatever
 sends the script. Prefer the dedicated tools when one fits.
 
+A script runs in an Aseprite process the server keeps for later calls (see
+[process limits](configuration.md#process-limits)). Its globals and open sprites are
+dropped afterwards, but changes it makes to Lua's libraries (`string`, `table`, `io`, ...)
+or to Aseprite itself (preferences, event handlers) last until the process is replaced,
+and affect the calls that process runs in between. Set `ASEPRITE_MCP_WORKERS=0` to give
+every call a fresh Aseprite.
+
 ## Preview server
 
 `start_preview` serves a folder over HTTP so you can watch an exported GIF.

@@ -47,6 +47,11 @@ Flat formats cannot store layers, tilemaps, tags or slices. Work in an `.aseprit
 **"Aseprite timed out after Ns and was killed".**
 Raise `ASEPRITE_TIMEOUT_SECONDS`, or split the work. Nothing was saved.
 
+**Calls behave differently from a fresh Aseprite, or Aseprite keeps crashing.**
+The server reuses running Aseprite processes between calls. Set `ASEPRITE_MCP_WORKERS=0`
+to start a fresh one for every call; if that fixes it, please report it. See
+[configuration](configuration.md#process-limits).
+
 **"op 3 (draw_rect): ..." from a batch.**
 Op 3 failed and nothing was saved. See [batch](batch.md).
 

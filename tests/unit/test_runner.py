@@ -10,12 +10,14 @@ from pathlib import Path
 
 import pytest
 
+from aseprite_mcp import runner
 from aseprite_mcp.config import Settings
 from aseprite_mcp.errors import AsepriteError, ToolError
 from aseprite_mcp.runner import (
     _child_env,
     _kill_tree,
     _taskkill,
+    close_workers,
     lock_key,
     replace_file,
     run_script,
@@ -603,3 +605,119 @@ async def test_kill_falls_back_to_the_child_when_taskkill_cannot_start(
     await _kill_tree(proc)  # type: ignore[arg-type]
 
     assert proc.calls == ["kill", "wait"]
+
+
+# Long-lived workers: the fake speaks worker.lua's protocol when started without params.
+
+
+@pytest.fixture
+async def workers(settings: Settings):
+    yield replace(settings, workers=2)
+    await close_workers()
+
+
+async def _pid(settings: Settings) -> int:
+    result = await run_script(SCRIPT, {"fake": "pid"}, settings=settings)
+    return result.data["pid"]
+
+
+async def test_worker_is_reused(workers: Settings):
+    assert await _pid(workers) == await _pid(workers)
+
+
+async def test_worker_crash_is_reported_and_replaced(workers: Settings):
+    first = await _pid(workers)
+    with pytest.raises(AsepriteError, match=r"exited with code 3: boom: something went wrong"):
+        await run_script(SCRIPT, {"fake": "crash"}, settings=workers)
+    assert await _pid(workers) != first
+
+
+async def test_worker_script_error_keeps_the_worker(workers: Settings):
+    first = await _pid(workers)
+    with pytest.raises(AsepriteError, match="attempt to index a nil value"):
+        await run_script(SCRIPT, {"fake": "script_error"}, settings=workers)
+    assert await _pid(workers) == first
+
+
+async def test_worker_timeout_kills_it(workers: Settings, tmp_path: Path):
+    first = await _pid(workers)
+    params = {"fake": "sleep", "pid_file": str(tmp_path / "child.pid")}
+    started = time.monotonic()
+    with pytest.raises(AsepriteError, match=r"timed out.*ASEPRITE_TIMEOUT_SECONDS"):
+        await run_script(SCRIPT, params, settings=replace(workers, timeout=1.5))
+    assert time.monotonic() - started < 10
+    assert await _pid(workers) != first
+
+
+async def test_worker_is_replaced_after_its_call_budget(
+    workers: Settings, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(runner, "WORKER_CALLS", 2)
+    pids = [await _pid(workers) for _ in range(3)]
+    assert pids[0] == pids[1] != pids[2]
+
+
+async def test_worker_keeps_printed_output(workers: Settings):
+    result = await run_script(SCRIPT, {"fake": "unicode"}, settings=workers)
+    assert "éè ☃" in result.stdout
+
+
+async def test_workers_kept_idle_are_capped(workers: Settings, tmp_path: Path):
+    one = replace(workers, workers=1)
+    results = await asyncio.gather(
+        *(
+            run_script(
+                SCRIPT, {"fake": "pid", "delay": 0.3}, settings=one, lock_paths=[tmp_path / n]
+            )
+            for n in ("a", "b")
+        )
+    )
+    assert results[0].data["pid"] != results[1].data["pid"]
+    assert len(runner._state().idle_workers()) == 1
+
+
+async def test_close_workers_stops_them(workers: Settings):
+    await _pid(workers)
+    (worker,) = runner._state().idle_workers()
+    await close_workers()
+    assert worker.proc.returncode is not None
+    assert runner._state().idle_workers() == []
+
+
+async def test_worker_gets_the_user_folder(
+    workers: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("ASEPRITE_USER_FOLDER", str(tmp_path / "theirs"))
+    folder = tmp_path / "ours"
+    result = await run_script(
+        SCRIPT, {"fake": "env"}, settings=replace(workers, user_folder=folder)
+    )
+    assert result.data["user_folder"] == str(folder)
+
+
+async def test_worker_output_without_a_newline(workers: Settings):
+    # The reply then shares a line with the script's last output.
+    result = await run_script(SCRIPT, {"fake": "no_newline"}, settings=workers)
+    assert result.data["ok"] is True
+    assert "partial" in result.stdout
+
+
+async def test_worker_line_over_the_limit_is_reported(
+    workers: Settings, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(runner, "STREAM_LIMIT", 1024)
+    with pytest.raises(AsepriteError, match="line longer than"):
+        await run_script(SCRIPT, {"fake": "no_newline", "text": "x" * 8192}, settings=workers)
+    assert runner._state().idle_workers() == []
+
+
+async def test_worker_cancel_kills_it(workers: Settings, tmp_path: Path):
+    params = {"fake": "sleep", "pid_file": str(tmp_path / "child.pid")}
+    task = asyncio.ensure_future(run_script(SCRIPT, params, settings=workers))
+    while not (tmp_path / "child.pid").exists():
+        await asyncio.sleep(0.05)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert runner._state().idle_workers() == []
+    assert await _pid(workers) > 0

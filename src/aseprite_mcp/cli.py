@@ -7,6 +7,7 @@ from . import __version__
 from .config import ConfigError, Settings, load_settings
 from .errors import AsepriteError
 from .ops import run_op
+from .runner import close_workers
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -20,6 +21,13 @@ def _parser() -> argparse.ArgumentParser:
         "--check", action="store_true", help="check that Aseprite can be found and run"
     )
     return parser
+
+
+async def _ping(settings: Settings) -> dict:
+    try:
+        return await run_op(None, "_ping", {}, settings=settings, mutates=False)
+    finally:
+        await close_workers()
 
 
 def _check(settings: Settings) -> int:
@@ -37,7 +45,7 @@ def _check(settings: Settings) -> int:
         return 1
     print(f"Aseprite: {settings.aseprite}")
     try:
-        info = asyncio.run(run_op(None, "_ping", {}, settings=settings, mutates=False))
+        info = asyncio.run(_ping(settings))
     except (AsepriteError, OSError) as e:
         print(
             f"Aseprite could not run a script: {e}\nCheck that ASEPRITE_PATH points to a "

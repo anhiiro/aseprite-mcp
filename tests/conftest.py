@@ -7,7 +7,7 @@ import pytest
 from aseprite_mcp import server
 from aseprite_mcp.config import Settings, load_settings
 from aseprite_mcp.ops import run_ops
-from aseprite_mcp.runner import run_script
+from aseprite_mcp.runner import close_workers, run_script
 
 MakeSprite = Callable[..., Awaitable[Path]]
 PIXELS_SCRIPT = Path(__file__).parent / "lua" / "pixels.lua"
@@ -20,6 +20,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if "ase_settings" in getattr(item, "fixturenames", ()):
             item.add_marker(pytest.mark.aseprite)
+
+
+@pytest.fixture(autouse=True)
+async def _stop_aseprite_workers():
+    # Workers belong to the test's event loop; stop them before it closes.
+    yield
+    await close_workers()
 
 
 @pytest.fixture

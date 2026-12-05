@@ -93,6 +93,21 @@ def test_scan_pixel_limit_from_env():
     assert load_settings({"ASEPRITE_MCP_MAX_SCAN_PIXELS": "500"}).max_scan_pixels == 500
 
 
+def test_workers_default_to_the_process_limit():
+    s = load_settings({"ASEPRITE_MCP_MAX_PROCS": "3"})
+    assert s.workers == 3
+
+
+def test_zero_workers_turns_them_off():
+    assert load_settings({"ASEPRITE_MCP_WORKERS": "0"}).workers == 0
+
+
+@pytest.mark.parametrize("raw", ["-1", "33", "many"])
+def test_bad_workers_value_is_refused(raw):
+    with pytest.raises(ConfigError, match="ASEPRITE_MCP_WORKERS"):
+        load_settings({"ASEPRITE_MCP_WORKERS": raw})
+
+
 def test_user_folder_default_is_per_user_on_each_platform():
     home = Path("/home/u")
     tail = Path("aseprite-mcp/aseprite-user")
