@@ -225,3 +225,6 @@ __marimo__/
 internal/*
 .superpowers/
 .etk/
+
+# Local benchmarks and evals, e.g. bench/tool_eval (bench/bench.py stays tracked)
+bench/
