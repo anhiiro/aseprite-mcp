@@ -101,9 +101,7 @@ def crop_sprite(
 
 @op_tool("save_copy", mutates=False, writes="output")
 def save_copy(
-    output: Annotated[
-        str, Field(description="File to write; relative paths resolve against the root")
-    ],
+    output: Annotated[str, Field(description="File to write")],
     overwrite: Overwrite = False,
 ) -> dict[str, Any]:
     """Write a copy of the sprite to another file, leaving the source untouched.

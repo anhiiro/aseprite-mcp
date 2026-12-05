@@ -6,7 +6,7 @@ from ._registry import op_tool
 
 LayerRef = Annotated[
     str,
-    Field(min_length=1, description="Layer name, or a 'group/child' path for nested layers"),
+    Field(min_length=1, description="Layer name or 'group/child' path"),
 ]
 LayerName = Annotated[str, Field(min_length=1, description="Layer name")]
 NewName = Annotated[str | None, Field(min_length=1, description="New layer name")]
