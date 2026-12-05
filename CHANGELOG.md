@@ -23,10 +23,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The tool list a client loads is about 18% smaller (roughly 30k to 24k tokens): the
-  schemas leave out the titles pydantic generates and output schemas that allow any
-  object, and the descriptions repeated across tools (`path`, `layer`, `blend`, the batch
-  hint) are shorter. A unit test keeps the list under a size and tool-count limit.
+- The tool list a client loads is 13% smaller, 48,063 to 41,824 tokens (counted with the
+  token counting API): the schemas leave out the titles pydantic generates and output
+  schemas that allow any object, and the descriptions repeated across tools (`path`,
+  `layer`, `blend`, the batch hint) are shorter. A unit test keeps the list under a size
+  and tool-count limit.
 - Calls run in Aseprite processes kept running between them instead of a new Aseprite for
   every call, which takes the time of a typical call from about 140 ms to 15-50 ms.
   `ASEPRITE_MCP_WORKERS` sets how many are kept; `0` goes back to one process per call.
