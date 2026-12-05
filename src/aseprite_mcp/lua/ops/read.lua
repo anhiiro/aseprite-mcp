@@ -149,6 +149,25 @@ OPS.compare_frames = function(ctx, p)
   out.different_pixels = count
   if count > 0 then
     out.bounds = { x = area.x + x0, y = area.y + y0, w = x1 - x0 + 1, h = y1 - y0 + 1 }
+    -- With diff_limit, frame_b's pixel values inside the box (-1 where nothing changed),
+    -- unless the box holds more pixels than a read may return.
+    if p.diff_limit and out.bounds.w * out.bounds.h <= p.diff_limit then
+      local diff, n = {}, 0
+      for y = y0, y1 do
+        for x = x0, x1 do
+          local i = y * stride + x * 4 + 1
+          local r1, g1, b1, a1 = byte(bytes_a, i, i + 3)
+          local r2, g2, b2, a2 = byte(bytes_b, i, i + 3)
+          n = n + 1
+          if (a1 ~= 0 or a2 ~= 0) and (r1 ~= r2 or g1 ~= g2 or b1 ~= b2 or a1 ~= a2) then
+            diff[n] = r2 | g2 << 8 | b2 << 16 | a2 << 24
+          else
+            diff[n] = -1
+          end
+        end
+      end
+      out.diff = diff
+    end
   end
   return out
 end

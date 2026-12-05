@@ -132,9 +132,36 @@ def get_bounds(layer: ReadLayer = None, frames: FrameSpec = "all") -> dict[str, 
     return {"layer": layer, "frames": frames}
 
 
-def _compare_result(result: dict[str, Any], _: dict[str, Any]) -> dict[str, Any]:
+# Characters for compare_frames' diff: like ROW_CHARS, with '-' kept for erased pixels.
+DIFF_CHARS = ROW_CHARS.replace("-", "")
+
+
+def format_diff(bounds: dict[str, int], values: list[int]) -> dict[str, Any] | str:
+    """The diff map, or why it cannot be given: -1 unchanged, else frame_b's pixel."""
+    w = bounds["w"]
+    chars: dict[str, str] = {}
+    glyphs = []
+    for value in values:
+        if value == -1:
+            glyphs.append(".")
+            continue
+        color = pixel_hex(value)
+        if color is None:
+            glyphs.append("-")
+            continue
+        if color not in chars:
+            if len(chars) == len(DIFF_CHARS):
+                return f"the changes use more than {len(DIFF_CHARS)} colours"
+            chars[color] = DIFF_CHARS[len(chars)]
+        glyphs.append(chars[color])
+    rows = ["".join(glyphs[i : i + w]) for i in range(0, len(glyphs), w)]
+    legend = {char: color for color, char in chars.items()}
+    return {**bounds, "rows": rows, "legend": legend}
+
+
+def _compare_result(result: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
     count = result["different_pixels"]
-    return {
+    out = {
         "frame_a": result["frame_a"],
         "frame_b": result["frame_b"],
         "identical": count == 0,
@@ -142,6 +169,23 @@ def _compare_result(result: dict[str, Any], _: dict[str, Any]) -> dict[str, Any]
         "bounds": result.get("bounds"),
         "area": result["area"],
     }
+    limit = params.get("diff_limit")
+    if limit is None:
+        return out
+    bounds = result.get("bounds")
+    if bounds is None:
+        return {**out, "diff": None}
+    if "diff" not in result:
+        w, h = bounds["w"], bounds["h"]
+        note = (
+            f"the changed box is {w}x{h} = {w * h} pixels, more than the {limit} a read "
+            "returns (ASEPRITE_MCP_MAX_READ_PIXELS); pass region to look at part of it"
+        )
+        return {**out, "diff": None, "diff_note": note}
+    diff = format_diff(bounds, result["diff"])
+    if isinstance(diff, str):
+        return {**out, "diff": None, "diff_note": diff}
+    return {**out, "diff": diff}
 
 
 @op_tool("compare_frames", mutates=False, finish=_compare_result)
@@ -152,18 +196,26 @@ def compare_frames(
     region: Annotated[
         Rect | None, Field(description="Only compare this canvas rectangle; default all")
     ] = None,
+    show_diff: Annotated[
+        bool, Field(description="Also return diff, a text map of what changed in bounds")
+    ] = False,
 ) -> dict[str, Any]:
     """Count the pixels that differ between two frames and box them in.
 
     A pixel differs when its RGBA differs; two fully transparent pixels are equal.
     bounds is the canvas box around the differences, null when the frames are
     identical. Without layer the visible composites are compared.
+    With show_diff, diff covers bounds one character per pixel: '.' unchanged, '-'
+    erased in frame_b, any other character frame_b's new colour from its legend. It
+    is null when nothing changed, and left out with a diff_note when bounds holds more
+    than ASEPRITE_MCP_MAX_READ_PIXELS pixels.
     """
     return {
         "frame_a": frame_a,
         "frame_b": frame_b,
         "layer": layer,
         "region": None if region is None else region.model_dump(),
+        "diff_limit": server.get_settings().max_read_pixels if show_diff else None,
     }
 
 
