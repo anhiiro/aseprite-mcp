@@ -1,4 +1,5 @@
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,19 +15,23 @@ EASING_SPEC = Path(__file__).parent.parent / "lua" / "easing_spec.lua"
 BAYER_SPEC = Path(__file__).parent.parent / "lua" / "bayer_spec.lua"
 
 
+def _probe_extension(folder: Path, marker: Path) -> None:
+    """An extension whose init() creates marker, so loading it is visible."""
+    folder.mkdir(parents=True)
+    folder.joinpath("package.json").write_text(
+        json.dumps({"name": "probe", "contributes": {"scripts": [{"path": "./probe.lua"}]}})
+    )
+    folder.joinpath("probe.lua").write_text(
+        f'function init(plugin) io.open("{marker.as_posix()}", "w"):close() end\n'
+    )
+
+
 async def test_user_extensions_are_not_loaded(
     ase_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     marker = tmp_path / "marker.txt"
     theirs = tmp_path / "theirs"
-    probe = theirs / "extensions" / "probe"
-    probe.mkdir(parents=True)
-    probe.joinpath("package.json").write_text(
-        json.dumps({"name": "probe", "contributes": {"scripts": [{"path": "./probe.lua"}]}})
-    )
-    probe.joinpath("probe.lua").write_text(
-        f'function init(plugin) io.open("{marker.as_posix()}", "w"):close() end\n'
-    )
+    _probe_extension(theirs / "extensions" / "probe", marker)
     monkeypatch.setenv("ASEPRITE_USER_FOLDER", str(theirs))
     ours = tmp_path / "ours"
 
@@ -34,6 +39,28 @@ async def test_user_extensions_are_not_loaded(
 
     assert not marker.exists()
     assert ours.is_dir()
+
+
+@pytest.mark.skipif(sys.platform == "darwin", reason="macOS keeps data/ in the user folder")
+async def test_user_data_extensions_are_not_loaded(
+    ase_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Aseprite also loads extensions from data/extensions under %APPDATA%\Aseprite or
+    # ~/.config/aseprite, which ASEPRITE_USER_FOLDER does not move.
+    marker = tmp_path / "marker.txt"
+    config = tmp_path / "config"
+    if sys.platform == "win32":
+        monkeypatch.setenv("APPDATA", str(config))
+        data = config / "Aseprite" / "data"
+    else:
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+        data = config / "aseprite" / "data"
+    _probe_extension(data / "extensions" / "probe", marker)
+
+    settings = replace(ase_settings, user_folder=tmp_path / "ours")
+    await run_op(None, "_ping", {}, settings=settings, mutates=False)
+
+    assert not marker.exists()
 
 
 async def test_create_and_info(ase_settings: Settings, make_sprite, tmp_path: Path):

@@ -45,9 +45,11 @@ Aseprite a folder of its own:
 - Windows: `%LOCALAPPDATA%\aseprite-mcp\aseprite-user`
 
 New sprites take their palette, and runs their preferences, from this folder, which starts
-with Aseprite's defaults. Extensions placed by hand in Aseprite's `data/extensions` folder
-(under `%APPDATA%\Aseprite` on Windows, `~/.config/aseprite` on Linux) are not covered:
-Aseprite looks there regardless, so they still load.
+with Aseprite's defaults. Aseprite also reads extensions, palettes and translations from a
+`data` folder under `%APPDATA%\Aseprite` on Windows and `~/.config/aseprite` on Linux; the
+server points `APPDATA` and `XDG_CONFIG_HOME` at its folder for Aseprite's runs too, so
+anything you placed there is left out as well. The copies that ship with Aseprite are
+still used.
 The server passes the folder to Aseprite as `ASEPRITE_USER_FOLDER`, so a value you set
 for your editor does not reach its runs. Set `ASEPRITE_MCP_USER_FOLDER` to use another
 folder, for example your own Aseprite user folder if you want its extensions and default

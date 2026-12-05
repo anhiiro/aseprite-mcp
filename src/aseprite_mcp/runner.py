@@ -154,10 +154,13 @@ def _spawn_options() -> dict[str, Any]:
     return {"start_new_session": True}
 
 
-def _child_env(settings: Settings) -> dict[str, str] | None:
+def _child_env(settings: Settings, platform: str = sys.platform) -> dict[str, str] | None:
     # Aseprite runs every extension in its user folder at startup, batch mode included,
     # and writes its log, brushes and default palette there. A folder of our own keeps
     # the user's extensions out of our runs and our runs out of their settings.
+    # It also loads extensions, palettes and strings from a data/ folder that only
+    # follows the user folder on macOS: %APPDATA%\Aseprite\data on Windows and
+    # $XDG_CONFIG_HOME/aseprite/data on Linux, so those variables point at ours too.
     if settings.user_folder is None:
         return None
     try:
@@ -167,7 +170,13 @@ def _child_env(settings: Settings) -> dict[str, str] | None:
             f"Could not create the Aseprite user folder {settings.user_folder}: "
             f"{e.strerror or e}. Set ASEPRITE_MCP_USER_FOLDER to a writable folder."
         ) from None
-    return {**os.environ, "ASEPRITE_USER_FOLDER": str(settings.user_folder)}
+    folder = str(settings.user_folder)
+    env = {**os.environ, "ASEPRITE_USER_FOLDER": folder}
+    if platform == "win32":
+        env["APPDATA"] = folder
+    elif platform != "darwin":
+        env["XDG_CONFIG_HOME"] = folder
+    return env
 
 
 async def _execute(

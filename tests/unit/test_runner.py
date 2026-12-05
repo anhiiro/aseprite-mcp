@@ -13,6 +13,7 @@ import pytest
 from aseprite_mcp.config import Settings
 from aseprite_mcp.errors import AsepriteError, ToolError
 from aseprite_mcp.runner import (
+    _child_env,
     _kill_tree,
     _taskkill,
     lock_key,
@@ -88,6 +89,27 @@ async def test_user_folder_is_passed_and_created(
     )
     assert result.data["user_folder"] == str(folder)
     assert folder.is_dir()
+
+
+@pytest.mark.parametrize(
+    ("platform", "variable"),
+    [("win32", "APPDATA"), ("linux", "XDG_CONFIG_HOME"), ("darwin", None)],
+)
+def test_child_env_moves_the_data_folder(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, platform, variable
+):
+    # Aseprite reads data/extensions under %APPDATA%\Aseprite or $XDG_CONFIG_HOME/aseprite;
+    # on macOS data/ already sits in the user folder.
+    monkeypatch.setenv("APPDATA", "theirs")
+    monkeypatch.setenv("XDG_CONFIG_HOME", "theirs")
+    folder = tmp_path / "ours"
+    env = _child_env(replace(settings, user_folder=folder), platform)
+    assert env is not None
+    assert env["ASEPRITE_USER_FOLDER"] == str(folder)
+    moved = {name for name in ("APPDATA", "XDG_CONFIG_HOME") if env[name] != "theirs"}
+    assert moved == ({variable} if variable else set())
+    if variable:
+        assert env[variable] == str(folder)
 
 
 async def test_user_folder_that_cannot_be_made_is_reported(settings: Settings, tmp_path: Path):

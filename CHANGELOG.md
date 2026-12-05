@@ -20,6 +20,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Extensions, palettes and translations placed by hand in Aseprite's `data` folder under
+  `%APPDATA%\Aseprite` (Windows) or `~/.config/aseprite` (Linux) no longer load in the
+  server's Aseprite runs either.
 - Aseprite runs use a user folder of their own (`ASEPRITE_MCP_USER_FOLDER`), so the
   extensions in your Aseprite user folder no longer run on every call and the server no
   longer writes its log, brushes and palette there. New sprites take Aseprite's default
