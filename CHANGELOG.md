@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `compare_frames` takes `show_diff`: a text map of the changed box, one character per
+  pixel (`.` unchanged, `-` erased, otherwise the new colour from a legend), so an
+  animation step can be checked pixel by pixel without reading both frames.
 - README banner, a short "Why" and "How it works" section, and a Code of Conduct;
   `scripts/make_brand.py` builds the banner and the social preview image.
 - Homepage README and a `docs/` folder: getting started, concepts, batch, configuration,

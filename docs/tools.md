@@ -812,6 +812,7 @@ batchable · read-only
 | `frame_b` | int >= 1 | required | 1-based frame number |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 | `region` | Rect {x, y, w, h} | `null` | Only compare this canvas rectangle; default all |
+| `show_diff` | bool | `false` | Also return diff, a text map of what changed in bounds |
 
 ### `get_color_stats`
 

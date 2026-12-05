@@ -475,6 +475,74 @@ async def test_compare_frames_on_one_layer(call):
     assert result["identical"] is True
 
 
+async def test_compare_frames_diff_marks_each_change(call):
+    await new_sprite(call, 6, 6)
+    await put(call, (1, 1, RED), (2, 2, RED))
+    await call("add_frames", path="a.aseprite", copy_content=True)
+    await put(call, (1, 1, BLUE), (2, 2, "transparent"), (3, 2, RED), frame=2)
+
+    result = await call("compare_frames", path="a.aseprite", frame_a=1, frame_b=2, show_diff=True)
+
+    assert result["different_pixels"] == 3
+    # '.' unchanged, '-' erased, a letter is frame_b's new colour.
+    assert result["diff"] == {
+        "x": 1,
+        "y": 1,
+        "w": 3,
+        "h": 2,
+        "rows": ["A..", ".-B"],
+        "legend": {"A": BLUE, "B": RED},
+    }
+
+
+async def test_compare_frames_diff_inside_a_region_uses_canvas_coordinates(call):
+    await new_sprite(call, 8, 8)
+    await call("add_frames", path="a.aseprite")
+    await put(call, (1, 1, RED), (4, 5, RED), (5, 6, BLUE), frame=2)
+
+    result = await call(
+        "compare_frames",
+        path="a.aseprite",
+        frame_a=1,
+        frame_b=2,
+        region=rect(3, 4, 4, 4),
+        show_diff=True,
+    )
+
+    assert result["diff"] == {
+        "x": 4,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "rows": ["A.", ".B"],
+        "legend": {"A": RED, "B": BLUE},
+    }
+
+
+async def test_compare_frames_diff_of_identical_frames_is_null(call):
+    await new_sprite(call, 4, 4)
+    await call("add_frames", path="a.aseprite")
+
+    result = await call("compare_frames", path="a.aseprite", frame_a=1, frame_b=2, show_diff=True)
+
+    assert result["identical"] is True
+    assert result["diff"] is None
+
+
+async def test_compare_frames_diff_over_the_read_limit_is_left_out(call, ase_settings, monkeypatch):
+    await new_sprite(call, 6, 6)
+    await call("add_frames", path="a.aseprite")
+    await put(call, (0, 0, RED), (2, 1, RED), frame=2)
+    small = dataclasses.replace(ase_settings, max_read_pixels=5)
+    monkeypatch.setattr(server, "get_settings", lambda: small)
+
+    result = await call("compare_frames", path="a.aseprite", frame_a=1, frame_b=2, show_diff=True)
+
+    assert result["different_pixels"] == 2
+    assert result["diff"] is None
+    assert "3x2 = 6 pixels" in result["diff_note"]
+
+
 async def test_compare_frames_ignores_rgb_of_transparent_pixels(call, pixels, tmp_path):
     await new_sprite(call, 2, 1)
     await call("add_frames", path="a.aseprite")
