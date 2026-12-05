@@ -1,8 +1,9 @@
 """The tool list is sent to the model on every turn, so its size is kept in check here.
 
 Raising a limit is fine when a change needs it; do it on purpose, in the same commit,
-and say why. MAX_TOOL_LIST_CHARS is the compact JSON of tools/list, about four
-characters per token.
+and say why. MAX_TOOL_LIST_CHARS is the compact JSON of tools/list. Schemas tokenize
+densely: measured with the token counting API, 97_607 characters were 41_824 tokens,
+about 2.3 characters per token.
 """
 
 import json
