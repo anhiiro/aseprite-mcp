@@ -23,6 +23,17 @@ def _check(frame: int, total: int | None) -> int:
     return frame
 
 
+def unquote(text: str) -> str:
+    """text stripped, and without one pair of matching quotes around it.
+
+    Models sometimes send the quotes of an example along with it: '"1-4"'.
+    """
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1].strip()
+    return text
+
+
 def parse_frames(spec: str | int, total: int | None = None) -> list[int] | Literal["all"]:
     """Parse "3", "1-4", "1-4,7" or "all" into sorted, unique 1-based frame numbers.
 
@@ -30,7 +41,7 @@ def parse_frames(spec: str | int, total: int | None = None) -> list[int] | Liter
     """
     if isinstance(spec, int):
         return [_check(spec, total)]
-    text = spec.strip()
+    text = unquote(spec)
     if not text:
         raise ValueError("empty frame range: use '3', '1-4', '1-4,7' or 'all'")
     if text.lower() == "all":
@@ -52,5 +63,7 @@ def parse_frames(spec: str | int, total: int | None = None) -> list[int] | Liter
 FrameSpec = Annotated[
     str | StrictInt,
     AfterValidator(parse_frames),
-    Field(description='Frames: a number, "1-4", "1-4,7" or "all" (1-based)'),
+    Field(
+        description="Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all"
+    ),
 ]

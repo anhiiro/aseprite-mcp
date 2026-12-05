@@ -34,6 +34,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Frame ranges sent with their quotes, such as `"1-4"` or `"append:3"`, are accepted;
+  the parameter descriptions no longer quote their examples, which models copied.
 - Extensions, palettes and translations placed by hand in Aseprite's `data` folder under
   `%APPDATA%\Aseprite` (Windows) or `~/.config/aseprite` (Linux) no longer load in the
   server's Aseprite runs either.
