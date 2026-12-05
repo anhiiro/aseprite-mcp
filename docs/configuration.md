@@ -10,6 +10,7 @@ configuration (see [getting started](getting-started.md#add-it-to-a-client)).
 | `ASEPRITE_MCP_SANDBOX` | off | On refuses any path outside the root, and disables `run_lua` |
 | `ASEPRITE_TIMEOUT_SECONDS` | `60` | Time limit for one Aseprite run, 1 to 3600 |
 | `ASEPRITE_MCP_MAX_PROCS` | CPU count, at most 4 | Aseprite processes allowed at once, 1 to 32 |
+| `ASEPRITE_MCP_WORKERS` | same as `ASEPRITE_MCP_MAX_PROCS` | Aseprite processes kept running between calls, 0 to 32; 0 starts one per call |
 | `ASEPRITE_MCP_ALLOW_LUA` | off | On adds the `run_lua` tool (ignored in sandbox mode) |
 | `ASEPRITE_MCP_MAX_READ_PIXELS` | `65536` | Most pixels `read_pixels` returns per call, up to 16777216 |
 | `ASEPRITE_MCP_MAX_SCAN_PIXELS` | `16777216` | Most pixels `check_animation` scans for overlaps, up to 2^30 |
@@ -33,6 +34,13 @@ Calls on the same file run one after another. Calls on different files run in pa
 to `ASEPRITE_MCP_MAX_PROCS` Aseprite processes at a time; the rest wait. Raise the timeout
 for very large sprites or long batches.
 
+Starting Aseprite is most of the cost of a call, so the server keeps up to
+`ASEPRITE_MCP_WORKERS` Aseprite processes running and hands calls to them: a call takes
+tens of milliseconds instead of well over a hundred. Each call still opens its files from
+disk and closes them at the end, so edits made elsewhere between calls are seen. A process
+is replaced after a crash, a timeout, or 500 calls. Set `ASEPRITE_MCP_WORKERS=0` to start a
+fresh Aseprite for every call instead.
+
 ## Aseprite's user folder
 
 Aseprite loads every extension in its user folder at startup, batch runs included, and
@@ -45,9 +53,11 @@ Aseprite a folder of its own:
 - Windows: `%LOCALAPPDATA%\aseprite-mcp\aseprite-user`
 
 New sprites take their palette, and runs their preferences, from this folder, which starts
-with Aseprite's defaults. Extensions placed by hand in Aseprite's `data/extensions` folder
-(under `%APPDATA%\Aseprite` on Windows, `~/.config/aseprite` on Linux) are not covered:
-Aseprite looks there regardless, so they still load.
+with Aseprite's defaults. Aseprite also reads extensions, palettes and translations from a
+`data` folder under `%APPDATA%\Aseprite` on Windows and `~/.config/aseprite` on Linux; the
+server points `APPDATA` and `XDG_CONFIG_HOME` at its folder for Aseprite's runs too, so
+anything you placed there is left out as well. The copies that ship with Aseprite are
+still used.
 The server passes the folder to Aseprite as `ASEPRITE_USER_FOLDER`, so a value you set
 for your editor does not reach its runs. Set `ASEPRITE_MCP_USER_FOLDER` to use another
 folder, for example your own Aseprite user folder if you want its extensions and default

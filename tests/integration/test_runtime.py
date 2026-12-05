@@ -1,9 +1,11 @@
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from aseprite_mcp import runner
 from aseprite_mcp.config import Settings
 from aseprite_mcp.errors import AsepriteError
 from aseprite_mcp.ops import Op, run_op, run_ops
@@ -14,19 +16,23 @@ EASING_SPEC = Path(__file__).parent.parent / "lua" / "easing_spec.lua"
 BAYER_SPEC = Path(__file__).parent.parent / "lua" / "bayer_spec.lua"
 
 
+def _probe_extension(folder: Path, marker: Path) -> None:
+    """An extension whose init() creates marker, so loading it is visible."""
+    folder.mkdir(parents=True)
+    folder.joinpath("package.json").write_text(
+        json.dumps({"name": "probe", "contributes": {"scripts": [{"path": "./probe.lua"}]}})
+    )
+    folder.joinpath("probe.lua").write_text(
+        f'function init(plugin) io.open("{marker.as_posix()}", "w"):close() end\n'
+    )
+
+
 async def test_user_extensions_are_not_loaded(
     ase_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     marker = tmp_path / "marker.txt"
     theirs = tmp_path / "theirs"
-    probe = theirs / "extensions" / "probe"
-    probe.mkdir(parents=True)
-    probe.joinpath("package.json").write_text(
-        json.dumps({"name": "probe", "contributes": {"scripts": [{"path": "./probe.lua"}]}})
-    )
-    probe.joinpath("probe.lua").write_text(
-        f'function init(plugin) io.open("{marker.as_posix()}", "w"):close() end\n'
-    )
+    _probe_extension(theirs / "extensions" / "probe", marker)
     monkeypatch.setenv("ASEPRITE_USER_FOLDER", str(theirs))
     ours = tmp_path / "ours"
 
@@ -34,6 +40,28 @@ async def test_user_extensions_are_not_loaded(
 
     assert not marker.exists()
     assert ours.is_dir()
+
+
+@pytest.mark.skipif(sys.platform == "darwin", reason="macOS keeps data/ in the user folder")
+async def test_user_data_extensions_are_not_loaded(
+    ase_settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Aseprite also loads extensions from data/extensions under %APPDATA%\Aseprite or
+    # ~/.config/aseprite, which ASEPRITE_USER_FOLDER does not move.
+    marker = tmp_path / "marker.txt"
+    config = tmp_path / "config"
+    if sys.platform == "win32":
+        monkeypatch.setenv("APPDATA", str(config))
+        data = config / "Aseprite" / "data"
+    else:
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+        data = config / "aseprite" / "data"
+    _probe_extension(data / "extensions" / "probe", marker)
+
+    settings = replace(ase_settings, user_folder=tmp_path / "ours")
+    await run_op(None, "_ping", {}, settings=settings, mutates=False)
+
+    assert not marker.exists()
 
 
 async def test_create_and_info(ase_settings: Settings, make_sprite, tmp_path: Path):
@@ -178,3 +206,36 @@ async def test_bayer_spec(ase_settings: Settings):
     result = await run_script(BAYER_SPEC, {}, settings=ase_settings)
 
     assert result.data["checks"] == 8
+
+
+# Long-lived workers (on by default): a call must not see anything of the one before.
+
+GLOBALS_SCRIPT = Path(__file__).parent.parent / "lua" / "globals.lua"
+
+
+async def test_worker_keeps_no_globals_between_calls(ase_settings: Settings):
+    assert ase_settings.workers > 0
+    for _ in range(2):
+        result = await run_script(GLOBALS_SCRIPT, {}, settings=ase_settings)
+        assert (result.data["runs"], result.data["prelude_runs"]) == (1, 1)
+
+
+async def test_worker_rereads_a_file_changed_between_calls(ase_settings: Settings, make_sprite):
+    path = await make_sprite(ase_settings.root, w=8, h=8)
+    info = await run_op(path, "sprite_info", {}, settings=ase_settings, mutates=False)
+    assert info["width"] == 8
+
+    await make_sprite(ase_settings.root, w=16, h=16)
+    info = await run_op(path, "sprite_info", {}, settings=ase_settings, mutates=False)
+    assert info["width"] == 16
+
+
+async def test_worker_survives_a_failed_op(ase_settings: Settings):
+    await run_op(None, "_ping", {}, settings=ase_settings, mutates=False)
+    (worker,) = runner._state().idle_workers()
+
+    with pytest.raises(AsepriteError, match=r"ops/sprite\.lua:\d+"):
+        await run_op(None, "_ping", {"crash": True}, settings=ase_settings, mutates=False)
+    await run_op(None, "_ping", {}, settings=ase_settings, mutates=False)
+
+    assert runner._state().idle_workers() == [worker]

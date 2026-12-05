@@ -1,3 +1,4 @@
+import asyncio
 import dataclasses
 from pathlib import Path
 
@@ -35,6 +36,13 @@ async def test_run_lua_returns_value(lua):
     result = await lua(script='return { size = 3, names = { "a", "b" }, ok = true }')
 
     assert result["result"] == {"size": 3, "names": ["a", "b"], "ok": True}
+
+
+async def test_run_lua_raw_write_without_newline_finishes(lua):
+    # In a worker the reply then shares a line with the script's output.
+    result = await asyncio.wait_for(lua(script='io.write("x") return 1'), 10)
+
+    assert result["result"] == 1
 
 
 async def test_run_lua_without_return_gives_null_result(lua):

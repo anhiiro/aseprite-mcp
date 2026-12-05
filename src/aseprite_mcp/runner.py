@@ -19,7 +19,16 @@ from .config import Settings
 from .errors import AsepriteError, ToolError
 
 LUA_DIR = Path(__file__).parent / "lua"
+WORKER_SCRIPT = LUA_DIR / "worker.lua"
 STDERR_TAIL = 2048
+# A worker is replaced after this many calls, so a slow leak inside Aseprite stays small.
+WORKER_CALLS = 500
+# worker.lua ends each reply with this mark, the request's token and a JSON object.
+DONE_MARK = b"\x1easeprite-mcp-done "
+# Longest stdout line a worker may print; output a script prints goes through it too.
+STREAM_LIMIT = 16 * 1024 * 1024
+# Seconds a worker gets to exit on its own once its stdin is closed.
+WORKER_EXIT_GRACE = 2.0
 
 
 @dataclass
@@ -31,11 +40,17 @@ class RunResult:
 
 
 class _LoopState:
-    """Locks and semaphores for one event loop."""
+    """Locks, semaphores and idle workers for one event loop."""
 
     def __init__(self) -> None:
         self.semaphores: dict[int, asyncio.Semaphore] = {}
         self.file_locks: dict[str, asyncio.Lock] = {}
+        # Idle workers by (executable, user folder): workers started for other settings
+        # are not handed out.
+        self.idle: dict[tuple[str, str], list[_Worker]] = {}
+
+    def idle_workers(self) -> list["_Worker"]:
+        return [worker for workers in self.idle.values() for worker in workers]
 
 
 _states: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, _LoopState] = (
@@ -154,10 +169,13 @@ def _spawn_options() -> dict[str, Any]:
     return {"start_new_session": True}
 
 
-def _child_env(settings: Settings) -> dict[str, str] | None:
+def _child_env(settings: Settings, platform: str = sys.platform) -> dict[str, str] | None:
     # Aseprite runs every extension in its user folder at startup, batch mode included,
     # and writes its log, brushes and default palette there. A folder of our own keeps
     # the user's extensions out of our runs and our runs out of their settings.
+    # It also loads extensions, palettes and strings from a data/ folder that only
+    # follows the user folder on macOS: %APPDATA%\Aseprite\data on Windows and
+    # $XDG_CONFIG_HOME/aseprite/data on Linux, so those variables point at ours too.
     if settings.user_folder is None:
         return None
     try:
@@ -167,7 +185,13 @@ def _child_env(settings: Settings) -> dict[str, str] | None:
             f"Could not create the Aseprite user folder {settings.user_folder}: "
             f"{e.strerror or e}. Set ASEPRITE_MCP_USER_FOLDER to a writable folder."
         ) from None
-    return {**os.environ, "ASEPRITE_USER_FOLDER": str(settings.user_folder)}
+    folder = str(settings.user_folder)
+    env = {**os.environ, "ASEPRITE_USER_FOLDER": folder}
+    if platform == "win32":
+        env["APPDATA"] = folder
+    elif platform != "darwin":
+        env["XDG_CONFIG_HOME"] = folder
+    return env
 
 
 async def _execute(
@@ -185,10 +209,7 @@ async def _execute(
         out, err = await asyncio.wait_for(proc.communicate(), timeout)
     except TimeoutError:
         await asyncio.shield(_kill_tree(proc))
-        raise AsepriteError(
-            f"Aseprite timed out after {timeout:g}s and was killed. "
-            "Raise ASEPRITE_TIMEOUT_SECONDS if the operation needs longer."
-        ) from None
+        raise _timed_out(timeout) from None
     except BaseException:
         await asyncio.shield(_kill_tree(proc))
         raise
@@ -197,6 +218,161 @@ async def _execute(
         out.decode("utf-8", errors="replace"),
         err.decode("utf-8", errors="replace"),
     )
+
+
+def _timed_out(timeout: float) -> AsepriteError:
+    return AsepriteError(
+        f"Aseprite timed out after {timeout:g}s and was killed. "
+        "Raise ASEPRITE_TIMEOUT_SECONDS if the operation needs longer."
+    )
+
+
+class _Worker:
+    """One `aseprite --batch` running worker.lua, taking one script at a time on stdin.
+
+    Starting Aseprite is most of the cost of a call, so a worker stays up between calls.
+    worker.lua runs each script in a fresh global table and closes every sprite after
+    it, so a call sees nothing of the one before.
+    """
+
+    def __init__(self, proc: asyncio.subprocess.Process) -> None:
+        self.proc = proc
+        self.calls = 0
+        self._stderr = bytearray()
+        self._drain = asyncio.ensure_future(self._read_stderr())
+
+    @classmethod
+    async def start(cls, settings: Settings) -> "_Worker":
+        assert settings.aseprite is not None
+        proc = await asyncio.create_subprocess_exec(
+            settings.aseprite,
+            "--batch",
+            "--script",
+            str(WORKER_SCRIPT),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=_child_env(settings),
+            limit=STREAM_LIMIT,
+            **_spawn_options(),
+        )
+        return cls(proc)
+
+    @property
+    def alive(self) -> bool:
+        return self.proc.returncode is None
+
+    async def _read_stderr(self) -> None:
+        # Read all the time, so a chatty Aseprite never blocks on a full pipe.
+        assert self.proc.stderr is not None
+        while chunk := await self.proc.stderr.read(65536):
+            self._stderr += chunk
+            del self._stderr[:-STDERR_TAIL]
+
+    def _stderr_text(self) -> str:
+        # Best effort: stderr is a separate pipe, so the last bytes of the previous call
+        # can still arrive after its reply and show up here.
+        return self._stderr.decode("utf-8", errors="replace")
+
+    async def _readline(self) -> bytes:
+        assert self.proc.stdout is not None
+        try:
+            return await self.proc.stdout.readline()
+        except ValueError:
+            # The caller kills the worker: the rest of that line is still in the pipe.
+            raise AsepriteError(
+                f"Aseprite printed a line longer than {STREAM_LIMIT // (1024 * 1024)} MiB; "
+                "print less, or add newlines"
+            ) from None
+
+    async def run(self, script: Path, params_path: Path) -> tuple[int, str, str]:
+        """Run one script; returns (code, stdout, stderr) the way a one-shot run would."""
+        assert self.proc.stdin is not None and self.proc.stdout is not None
+        token = secrets.token_hex(8)
+        request = {"token": token, "script": str(script), "params": str(params_path)}
+        self._stderr.clear()
+        self.calls += 1
+        out = bytearray()
+        try:
+            self.proc.stdin.write(json.dumps(request).encode() + b"\n")
+            await self.proc.stdin.drain()
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # It already exited; the read below finds the end of its output.
+        mark = DONE_MARK + token.encode() + b" "
+        while line := await self._readline():
+            # Output the script left without a newline shares a line with the reply.
+            at = line.find(mark)
+            if at >= 0:
+                out += line[:at]
+                reply = json.loads(line[at + len(mark) :])
+                error = reply.get("error") if isinstance(reply, dict) else None
+                if error:
+                    # A Lua error, which ends a one-shot run with exit code 1.
+                    return 1, out.decode("utf-8", errors="replace"), str(error)
+                return 0, out.decode("utf-8", errors="replace"), self._stderr_text()
+            out += line
+        # The output ended without a reply: Aseprite exited in the middle of the call.
+        code = await self.proc.wait()
+        try:
+            await asyncio.wait_for(asyncio.shield(self._drain), WORKER_EXIT_GRACE)
+        except TimeoutError:
+            pass
+        return code, out.decode("utf-8", errors="replace"), self._stderr_text()
+
+    async def kill(self) -> None:
+        await _kill_tree(self.proc)
+        self._drain.cancel()
+
+    async def close(self) -> None:
+        """Let the worker leave its loop and exit; kill it if it does not."""
+        if self.alive and self.proc.stdin is not None:
+            self.proc.stdin.close()
+            try:
+                await asyncio.wait_for(self.proc.wait(), WORKER_EXIT_GRACE)
+            except TimeoutError:
+                pass
+        await self.kill()
+
+
+async def _run_in_worker(
+    settings: Settings, script: Path, params_path: Path
+) -> tuple[int, str, str]:
+    assert settings.aseprite is not None
+    idle = _state().idle.setdefault((settings.aseprite, str(settings.user_folder)), [])
+    worker = None
+    while idle and worker is None:
+        candidate = idle.pop()
+        if candidate.alive:
+            worker = candidate
+        else:
+            await candidate.kill()
+    if worker is None:
+        worker = await _Worker.start(settings)
+    finished = keep = False
+    try:
+        result = await asyncio.wait_for(worker.run(script, params_path), settings.timeout)
+        finished = worker.alive
+        keep = finished and worker.calls < WORKER_CALLS and len(idle) < settings.workers
+        return result
+    except TimeoutError:
+        raise _timed_out(settings.timeout) from None
+    finally:
+        if keep:
+            idle.append(worker)
+        elif finished and worker.calls >= WORKER_CALLS:
+            # Used up but between calls: let it exit on its own.
+            await asyncio.shield(worker.close())
+        else:
+            # Timed out, cancelled, crashed or not needed: nothing in it is worth waiting for.
+            await asyncio.shield(worker.kill())
+
+
+async def close_workers() -> None:
+    """Stop the idle workers of the running event loop, e.g. when the server shuts down."""
+    state = _state()
+    workers = state.idle_workers()
+    state.idle.clear()
+    await asyncio.gather(*(worker.close() for worker in workers))
 
 
 def _read_result(path: Path) -> dict[str, Any] | None:
@@ -282,7 +458,10 @@ async def _run_locked(
                 "--script",
                 str(script),
             ]
-            code, stdout, stderr = await _execute(argv, settings.timeout, _child_env(settings))
+            if settings.workers > 0:
+                code, stdout, stderr = await _run_in_worker(settings, script, params_path)
+            else:
+                code, stdout, stderr = await _execute(argv, settings.timeout, _child_env(settings))
             data = _read_result(result_path)
 
         if data is None:

@@ -18,8 +18,17 @@ All notable changes to this project are documented here. The format follows
 - Tests that keep the docs honest: generated reference up to date, tool names, environment
   variables and links valid.
 
+### Changed
+
+- Calls run in Aseprite processes kept running between them instead of a new Aseprite for
+  every call, which takes the time of a typical call from about 140 ms to 15-50 ms.
+  `ASEPRITE_MCP_WORKERS` sets how many are kept; `0` goes back to one process per call.
+
 ### Fixed
 
+- Extensions, palettes and translations placed by hand in Aseprite's `data` folder under
+  `%APPDATA%\Aseprite` (Windows) or `~/.config/aseprite` (Linux) no longer load in the
+  server's Aseprite runs either.
 - Aseprite runs use a user folder of their own (`ASEPRITE_MCP_USER_FOLDER`), so the
   extensions in your Aseprite user folder no longer run on every call and the server no
   longer writes its log, brushes and palette there. New sprites take Aseprite's default

@@ -115,15 +115,20 @@ async def bench(folder: Path, runs: int) -> list[tuple[str, float]]:
     async def call(name: str, /, **args: Any) -> Any:
         return await mcp.call_tool(name, args)
 
+    from aseprite_mcp.runner import close_workers
+
     rows = []
-    for label, setup in SCENARIOS:
-        times = []
-        for run in range(runs):
-            timed = await setup(call, run)
-            start = time.perf_counter()
-            await timed()
-            times.append((time.perf_counter() - start) * 1000)
-        rows.append((label, statistics.median(times)))
+    try:
+        for label, setup in SCENARIOS:
+            times = []
+            for run in range(runs):
+                timed = await setup(call, run)
+                start = time.perf_counter()
+                await timed()
+                times.append((time.perf_counter() - start) * 1000)
+            rows.append((label, statistics.median(times)))
+    finally:
+        await close_workers()
     return rows
 
 
