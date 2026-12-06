@@ -178,6 +178,15 @@ def op_result(tool: str, op: Op, result: dict[str, Any]) -> dict[str, Any]:
     return {**result, key: str(op.writes[0][1])}
 
 
+def _is_batch_file(value: Any, path: Path) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        return same_file(resolve_path(value, server.get_settings(), must_exist=False), path)
+    except ToolError:
+        return False
+
+
 def batch_op(index: int, tool: str, args: dict[str, Any], path: Path) -> Op:
     """Build the op for one batch entry, validating `args` like a direct call."""
     if tool not in BATCHABLE:
@@ -185,9 +194,13 @@ def batch_op(index: int, tool: str, args: dict[str, Any], path: Path) -> Op:
         raise ToolError(f"op {index}: {tool!r} cannot be used in batch; batchable tools: {allowed}")
     path_arg = _EXTRA[tool].path_arg
     if path_arg in args:
-        raise ToolError(
-            f"op {index} ({tool}): remove '{path_arg}' from args, the batch path applies to all ops"
-        )
+        # Repeating the batch's own file is harmless and common; anything else is refused.
+        if not _is_batch_file(args[path_arg], path):
+            raise ToolError(
+                f"op {index} ({tool}): '{path_arg}' names another file; every op in a batch "
+                f"works on the batch path, so remove '{path_arg}' from args"
+            )
+        args = {key: value for key, value in args.items() if key != path_arg}
     builder = BATCHABLE[tool][2]
     try:
         model = _EXTRA[tool].args_model.model_validate(args)
