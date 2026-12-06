@@ -29,6 +29,7 @@ tool **without** `path`:
 - A call takes up to 1000 ops by default (`ASEPRITE_MCP_MAX_BATCH_OPS`, at most 100000).
 - Arguments are validated like a direct call, except that an argument the tool does not
   have is an error in a batch.
+- An op may repeat the batch's own `path`; a `path` naming another file is an error.
 - Only tools marked **batchable** in [tools](tools.md) are accepted. `create_sprite`,
   `view_sprite` and other tools that need more than one step are not; the error lists the
   ones that are. Create the sprite first, then batch.

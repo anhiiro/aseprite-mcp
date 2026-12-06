@@ -11,7 +11,7 @@ from aseprite_mcp import __version__, server
 from aseprite_mcp.config import load_settings
 from aseprite_mcp.errors import ToolError
 from aseprite_mcp.server import mcp
-from aseprite_mcp.tools._registry import BATCHABLE, _args_model, op_tool
+from aseprite_mcp.tools._registry import BATCHABLE, _args_model, batch_op, op_tool
 
 
 async def _schema(name: str) -> dict:
@@ -429,3 +429,26 @@ async def test_batch_catches_two_spellings_of_one_output_on_macos(
                 ],
             },
         )
+
+
+RECT_ARGS = {"rect": {"x": 0, "y": 0, "w": 2, "h": 2}, "color": "#ff0000"}
+
+
+def test_batch_op_accepts_the_batch_path_repeated_in_an_op(sandboxed: Path):
+    # Models often repeat the path in each op; the same file is not worth a failed batch.
+    sprite = sandboxed / "s.aseprite"
+    for same in ("s.aseprite", str(sprite), "./s.aseprite"):
+        op = batch_op(1, "draw_rect", {"path": same, **RECT_ARGS}, sprite)
+        assert op.name == "draw_rect"
+        assert "path" not in op.params
+
+
+def test_batch_op_refuses_another_file_in_an_op(sandboxed: Path):
+    (sandboxed / "other.aseprite").write_bytes(b"")
+    with pytest.raises(ToolError, match=r"op 2 \(draw_rect\): 'path' names another file"):
+        batch_op(2, "draw_rect", {"path": "other.aseprite", **RECT_ARGS}, sandboxed / "s.aseprite")
+
+
+def test_batch_op_refuses_a_path_that_is_not_text(sandboxed: Path):
+    with pytest.raises(ToolError, match="another file"):
+        batch_op(1, "draw_rect", {"path": 7, **RECT_ARGS}, sandboxed / "s.aseprite")
