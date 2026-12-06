@@ -205,7 +205,7 @@ batchable
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | string | required | Sprite file |
-| `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | required | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `set_frame_duration`
 
@@ -217,7 +217,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `duration_ms` | int 1..65535 | required | Frame duration in milliseconds |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `copy_frames`
 
@@ -229,7 +229,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `source` | int >= 1 | required | 1-based frame number |
-| `targets` | string or int | required | Frames to copy into ("2", "3-6", "all"), or "append:N" to add N empty frames at the end and copy into those |
+| `targets` | string or int | required | Frames to copy into, like 2, 3-6 or all; or append:N to add N empty frames at the end and copy into those |
 | `layers` | string[] (at least 1) | `null` | Layers to copy (a group means all layers in it); null for all |
 | `mode` | replace / missing_only | `"replace"` | replace every target cel, or fill only where a layer has none |
 | `link` | bool | `false` | Make the copies linked cels |
@@ -274,7 +274,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | required | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `x` | int -65535..65535 | `null` | Cel left edge in sprite pixels |
 | `y` | int -65535..65535 | `null` | Cel top edge in sprite pixels |
 | `relative` | bool | `false` | Move by x/y instead of moving to x/y |
@@ -292,7 +292,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | required | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `tween_cels`
 
@@ -304,7 +304,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | required | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `property` | position / opacity / scale | required | What to animate |
 | `start` | number or XY {x, y} | required | position: {x, y} cel position; opacity: 0..255; scale: a factor or {x, y} factors, 0.05..16 |
 | `end` | number or XY {x, y} | required | position: {x, y} cel position; opacity: 0..255; scale: a factor or {x, y} factors, 0.05..16 |
@@ -323,7 +323,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | required | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | required | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `amplitude_x` | number -4096..4096 | `0` | Horizontal swing in pixels |
 | `amplitude_y` | number -4096..4096 | `0` | Vertical swing in pixels |
 | `cycles` | number 0.1..64 | `1.0` | Full waves across the frames |
@@ -614,7 +614,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
 | `rect` | Rect {x, y, w, h} | required | Canvas rectangle to clear |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `flip`
 
@@ -627,7 +627,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `axis` | horizontal / vertical | required | horizontal mirrors left-right, vertical mirrors top-bottom |
 | `layer` | string | `null` | Layer name or 'group/child' path; leave out for every layer |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `rotate`
 
@@ -640,7 +640,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `angle` | 90 / 180 / 270 | required | Degrees clockwise |
 | `layer` | string | `null` | Layer name or 'group/child' path; leave out for every layer |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ## Colour
 
@@ -692,7 +692,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
 | `mappings` | ColorMapping {from, to}[] (1..256 items) | required | [{"from": colour, "to": colour}] |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `tolerance` | int 0..255 | `0` | Largest difference per channel (r, g, b, a) that matches |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
 
@@ -706,7 +706,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
 | `hue` | int -180..180 | `0` | Degrees to turn the hue |
 | `saturation` | int -100..100 | `0` | Saturation change, -100..100 |
@@ -726,7 +726,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
 | `color` | string | required | '#RRGGBB', '#RRGGBBAA' or 'transparent' |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `place` | outside / inside | `"outside"` | outside: paint the transparent pixels around shapes; inside: recolour the shapes' own edge pixels |
 | `matrix` | circle / square / horizontal / vertical | `"circle"` | Which neighbours count: circle = 4 sides, square = all 8 |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
@@ -742,7 +742,7 @@ batchable
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
 | `matrix` | brightness / contrast / negative / blur-3x3 / blur-3x3-hard / blur-5x5 / blur-7x7 / blur-9x9 / blur-17x17 / blur-5x3-left / blur-17x3-left / blur-3x17-top / blur-5x5-diagonal(\) / blur-5x5-diagonal(/) / sharpen-3x3 / sharpen-5x5 / sharpen-7x7 / edges-find / edges-find-horizontal / edges-find-vertical / misc-contour / misc-texturize / misc-emboss / misc-marmolize / misc-rock / misc-rock-edges / drunk-3x3_x / drunk-3x3_+ / drunk-5x5_x / drunk-5x5_+ / drunk-7x7_x / drunk-7x7_+ / drunk-9x9_x / drunk-9x9_+ / drunk-17x17_x / drunk-17x17_+ / drunk-17x17_o / outline-transparent-layer-(cross) / outline-transparent-layer-(square) | required | Which convolution matrix to run |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `region` | Rect {x, y, w, h} | `null` | Only change pixels inside this canvas rectangle; default the whole cel |
 
 ### `quantize_to_palette`
@@ -755,7 +755,7 @@ batchable
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | required | Layer name or 'group/child' path |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `extract_palette`
 
@@ -797,7 +797,7 @@ batchable · read-only
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 
 ### `compare_frames`
 
@@ -847,7 +847,7 @@ read-only
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | string | required | Sprite file |
-| `frames` | string or int | `1` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `1` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `layer` | string | `null` | Layer name or 'group/child' path for that layer's own pixels; omit for the visible layers composited |
 | `scale` | int 1..32 | `null` | Screen pixels per sprite pixel |
 | `grid` | bool | `false` | Lines between pixels, from scale 4 |
@@ -868,7 +868,7 @@ batchable · read-only
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | string | required | Sprite file |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `required_layers` | string[] (up to 256) | `null` | Layers that must exist |
 | `layer_frame_ranges` | object | `null` | Layer name or path -> the frames it may have pixels in, e.g. {"Sword": "3-5"}; a group covers all its layers |
 | `overlap_pairs` | [string, string][] (up to 256) | `null` | Layer pairs whose pixels must not overlap |
@@ -882,7 +882,7 @@ batchable
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | string | required | Sprite file |
-| `frames` | string or int | `"all"` | Frames: a number, "1-4", "1-4,7" or "all" (1-based) |
+| `frames` | string or int | `"all"` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all |
 | `ensure_layers` | string[] (up to 256) | `null` | Layers to create when missing; 'group/name' creates it in that group |
 | `layer_order` | string[] (up to 256) | `null` | Sibling layers in the wanted order, bottom first |
 | `layer_frame_ranges` | object | `null` | Layer name or path -> the frames it may have pixels in, e.g. {"Sword": "3-5"}; a group covers all its layers |
@@ -1011,7 +1011,7 @@ Render the sprite to .png, .gif, .webp, .bmp, .tga or .qoi; the sprite is not ch
 |---|---|---|---|
 | `path` | string | required | Sprite file |
 | `output` | string | required | Image file to write; the extension picks the format |
-| `frames` | string or int | `null` | Frames: a number, "1-4", "1-4,7" or "all"; default see below |
+| `frames` | string or int | `null` | Frames, 1-based: a number like 3, a range like 1-4, a list like 1-4,7, or all; default see below |
 | `tag` | string | `null` | Export this tag's frames |
 | `layer` | string | `null` | Export only this layer or group, shown alone |
 | `scale` | int 1..32 | `1` | Output pixels per sprite pixel (nearest) |

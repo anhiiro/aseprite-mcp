@@ -120,3 +120,37 @@ def test_parse_frames_says_1_frame_in_singular():
 def test_parse_frames_says_frames_in_plural():
     with pytest.raises(ValueError, match=r"sprite has 3 frames\)"):
         parse_frames(4, total=3)
+
+
+@pytest.mark.parametrize("spec", ['"1-4"', "'1-4'", ' "1-4" '])
+def test_parse_frames_accepts_one_pair_of_surrounding_quotes(spec):
+    # Models copy the quotes from the description's examples.
+    assert parse_frames(spec) == [1, 2, 3, 4]
+
+
+def test_parse_frames_accepts_quoted_all():
+    assert parse_frames('"all"', total=2) == [1, 2]
+
+
+@pytest.mark.parametrize("spec", ['"1-4', "1-4'", "\"1-4'", '""'])
+def test_parse_frames_still_refuses_unbalanced_or_empty_quotes(spec):
+    with pytest.raises(ValueError):
+        parse_frames(spec)
+
+
+def test_frame_spec_description_has_no_quotes_to_copy():
+    description = FrameSpec.__metadata__[1].description
+    assert '"' not in description and "'" not in description
+
+
+@pytest.mark.parametrize("targets", ['"append:3"', "'append:3'", " append:3 "])
+def test_copy_frames_targets_accept_quoted_append(targets):
+    from aseprite_mcp.tools.frames import _targets
+
+    assert _targets(targets) == {"targets": None, "append": 3}
+
+
+def test_copy_frames_targets_accept_quoted_ranges():
+    from aseprite_mcp.tools.frames import _targets
+
+    assert _targets('"3-4"') == {"targets": [3, 4], "append": None}
